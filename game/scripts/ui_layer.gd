@@ -1,0 +1,131 @@
+class_name UILayer
+extends CanvasLayer
+## HUD: help text, meet prompt, profile card, met list, joystick and FPS readout.
+
+signal meet_requested
+signal respawn_requested
+
+var joystick: Joystick
+var _prompt: Button
+var _card: PanelContainer
+var _card_text: Label
+var _met: Label
+var _stats: Label
+var _stats_clock := 0.0
+
+
+func _ready() -> void:
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	var touch := DisplayServer.is_touchscreen_available()
+	if touch: # phones shrink the 720 px design height, so enlarge the UI
+		get_window().content_scale_factor = 1.5
+	var help := _text("Graybox prototype. Not real geography.\n" + ("Joystick to walk, drag to look, tap the ground to go there." if touch else "WASD or arrows to walk, Shift to run, drag to look, wheel to zoom, click to go. E meet, R restart, F3 stats."))
+	help.position = Vector2(16, 12)
+	help.custom_minimum_size.x = 460 if touch else 560
+	root.add_child(help)
+
+	_met = _text("")
+	_met.position = Vector2(16, 86)
+	_met.custom_minimum_size.x = 400
+	root.add_child(_met)
+
+	var restart := Button.new()
+	restart.text = "Return to start"
+	restart.focus_mode = Control.FOCUS_NONE
+	restart.pressed.connect(func() -> void: respawn_requested.emit())
+	root.add_child(restart)
+	restart.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+
+	_stats = _text("")
+	root.add_child(_stats)
+	_stats.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	_stats.offset_top = 60
+	_stats.offset_left = -220
+	_stats.visible = OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("stats")
+
+	_prompt = Button.new()
+	_prompt.focus_mode = Control.FOCUS_NONE
+	_prompt.visible = false
+	_prompt.custom_minimum_size = Vector2(260, 56)
+	_prompt.pressed.connect(func() -> void: meet_requested.emit())
+	root.add_child(_prompt)
+	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 40)
+	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+
+	joystick = Joystick.new()
+	joystick.visible = touch
+	root.add_child(joystick)
+	joystick.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 32)
+
+	var centre := CenterContainer.new()
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(centre)
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_card = PanelContainer.new()
+	_card.visible = false
+	centre.add_child(_card)
+	var margin := MarginContainer.new()
+	for side: String in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 20)
+	_card.add_child(margin)
+	var column := VBoxContainer.new()
+	margin.add_child(column)
+	_card_text = _text("")
+	_card_text.custom_minimum_size.x = 380
+	column.add_child(_card_text)
+	var close := Button.new()
+	close.text = "Close"
+	close.focus_mode = Control.FOCUS_NONE
+	close.custom_minimum_size.y = 44
+	close.pressed.connect(close_card)
+	column.add_child(close)
+
+
+func set_nearby(person: Dictionary) -> void:
+	_prompt.visible = not person.is_empty()
+	if person.is_empty():
+		close_card()
+	else:
+		var verb := "Tap" if DisplayServer.is_touchscreen_available() else "Press E"
+		_prompt.text = "%s to meet %s" % [verb, person["name"]]
+
+
+func show_card(person: Dictionary) -> void:
+	var badge := "SAMPLE PROFILE, not a real person" if person["status"] == "sample" else "Verified, published with consent"
+	_card_text.text = "%s\n%s · %s\n[ %s ]\n\n%s" % [person["name"], person["role"], person.get("affiliation", ""), badge, person["bio"]]
+	_card.visible = true
+
+
+func close_card() -> void:
+	_card.visible = false
+
+
+func set_met(names: Array) -> void:
+	_met.text = "Met: " + ", ".join(PackedStringArray(names))
+
+
+func toggle_stats() -> void:
+	_stats.visible = not _stats.visible
+
+
+func _process(delta: float) -> void:
+	_stats_clock += delta
+	if _stats.visible and _stats_clock > 0.5:
+		_stats_clock = 0.0
+		_stats.text = "%d fps\n%d draw calls" % [
+			Engine.get_frames_per_second(),
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		]
+
+
+func _text(content: String) -> Label:
+	var label := Label.new()
+	label.text = content
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 5)
+	return label
