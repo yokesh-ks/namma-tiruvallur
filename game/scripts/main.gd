@@ -51,8 +51,8 @@ func _go_to_linked(data: Dictionary) -> void:
 	var id := str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('at') || ''"))
 	if id.is_empty():
 		return
-	if id == "temple-arch": # on the main road, facing the arch down the approach street
-		player.respawn(Vector3(213.0, 0.1, 18.6), atan2(Temple.ARCH_FACING.x, Temple.ARCH_FACING.y))
+	if id == "temple-arch": # on the main road, looking up at the arch
+		player.respawn(Vector3(204.0, 0.1, 29.0), atan2(8.0, 15.0), 0.18)
 		return
 	for person: Dictionary in PeopleLayer.load_people(PeopleLayer.DATA_PATH):
 		if person["id"] == id:

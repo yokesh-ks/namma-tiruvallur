@@ -50,13 +50,13 @@ func _ready() -> void:
 	_apply_camera()
 
 
-func respawn(pos: Vector3, yaw := 0.0) -> void:
+func respawn(pos: Vector3, yaw := 0.0, pitch := -0.3) -> void:
 	global_position = pos
 	velocity = Vector3.ZERO
 	_route.clear()
 	_yaw = yaw
 	_body.rotation.y = yaw
-	_pitch = -0.3
+	_pitch = pitch
 	_apply_camera()
 
 
