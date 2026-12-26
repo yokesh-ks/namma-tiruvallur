@@ -1,0 +1,9 @@
+requests>=2.32
+pydantic>=2.7
+loguru>=0.7
+Pillow>=10
+ImageHash>=4.3
+numpy>=1.26
+opencv-python-headless>=4.9
+Jinja2>=3.1
+pytest>=8

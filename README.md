@@ -40,3 +40,5 @@ WASD or arrows walk, Shift runs, drag looks, wheel zooms, click or tap the groun
 | `research/` | Queries used to gather data |
 | `reference_only/` | Local research material. Ignored by git, never shipped |
 | `provenance.md` | Source and licence ledger |
+
+Research: [temple resources and gaps](docs/landmarks/veeraraghava-temple.md), [important places](docs/landmarks/index.md), [decisions](docs/decisions/README.md).

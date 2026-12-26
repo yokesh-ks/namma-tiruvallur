@@ -1,0 +1,125 @@
+id = "veeraraghava-temple"
+name = "Sri Vaidhya Veeraraghava Perumal Swamy Temple, Tiruvallur"
+lat = 13.143278
+lon = 79.906722
+radius_m = 400
+
+searches = [
+  "Veeraraghava Perumal temple Tiruvallur",
+  "Veeraraghava Swamy temple",
+  "Thiruvallur temple tank",
+  "Tiruvallur temple",
+  "Thiruvallur Perumal",
+  "Vaidya Veeraraghava",
+  "Tiruvallur gopuram",
+  "Neerazhi mandapam Tiruvallur",
+]
+match = [
+  "veera ?ra(g|kh)", "vira ?raghava", "tiruvallur ?\\d", "th?iruvallur(?! district).*(temple|kulam|utsavar)",
+  "(temple|kulam|gopuram).*th?iruvallur(?! district)", "tiruvallur (hd|banner)", "maragathavalli", "th?iruvallurutsavar",
+]
+# Other places that share words with the temple.
+exclude = [
+  "district court", "railway", "thiruvalluvar", "kerala", "murugan", "eswar", "ganapathi", "narasimhar", "sivalayam",
+  "pasiyavaram", "tirupasur", "tiruverkadu", "siruvapuri", "putlur", "andarkuppam", "coimbatore", "shivatempel", "சிருங்",
+]
+
+wikipedia = ["en:Veeraraghava Swamy Temple", "ta:திருவள்ளூர் வீரராகவர் கோயில்"]
+archive_query = "(Tiruvallur OR Thiruvallur) AND temple AND mediatype:image"
+
+# The owner's own photos: put them in this folder and run again.
+local_folders = ["~/Desktop/temple-photos"]
+
+# Labelled by looking at each photo.
+[labels]
+"Distant view of temple in thiruvallur.jpg" = ["tank", "neerazhi-mandapam"]
+"EB1911 Indian Architecture - Temple at Tiruvallur.jpg" = ["plan"]
+"TNT16-904 Gopuram Veeraraghava Swamy temple Tiruvallur.jpg" = ["gopuram"]
+"Temple tower in Thiruvallur.jpg" = ["gopuram"]
+"Tiruvallur1.jpg" = ["entrance", "gopuram", "shops"]
+"Tiruvallur12.jpg" = ["road", "shops"]
+"Tiruvallur2.jpg" = ["road", "gopuram", "pillars"]
+"Tiruvallur HD Image.jpg" = ["tank", "neerazhi-mandapam"]
+"Tiruvallur Temple.jpg" = ["plan"]
+"Tiruvallur banner.jpg" = ["tank", "neerazhi-mandapam"]
+"Tiruvallur temple1.jpg" = ["arch", "road", "shops"]
+"Tiruvallur temple2.jpg" = ["entrance", "pillars"]
+"Tiruvallur3.jpg" = ["pillars"]
+"Tiruvallur4.jpg" = ["pillars", "deity"]
+"Tiruvallur5.jpg" = ["pillars"]
+"Tiruvallur6.jpg" = ["walls"]
+"Tiruvallur7.jpg" = ["entrance", "gopuram"]
+"Tiruvallur9.jpg" = ["tank", "neerazhi-mandapam"]
+"Tiruvallur10.jpg" = ["tank", "gopuram"]
+
+[[parts]]
+id = "arch"
+name_ta = "நுழைவு வளைவு"
+name = "approach arch"
+keywords = ["\\barch\\b"]
+
+[[parts]]
+id = "entrance"
+name_ta = "நுழைவாயில் மண்டபம்"
+name = "entrance hall and doors"
+keywords = ["entrance", "mandapa?m.*front"]
+
+[[parts]]
+id = "gopuram"
+name_ta = "கோபுரம்"
+name = "gateway tower"
+keywords = ["gopuram", "tower"]
+
+[[parts]]
+id = "walls"
+name_ta = "மதில் சுவர்"
+name = "compound walls and other sides"
+keywords = ["compound wall"]
+
+[[parts]]
+id = "tank"
+name_ta = "குளம்"
+name = "temple tank and steps"
+keywords = ["tank", "kulam"]
+
+[[parts]]
+id = "neerazhi-mandapam"
+name_ta = "நீராழி மண்டபம்"
+name = "pavilion in the tank"
+keywords = ["neerazhi"]
+
+[[parts]]
+id = "pillars"
+name_ta = "தூண்கள்"
+name = "pillars and halls inside"
+keywords = ["pillar"]
+
+[[parts]]
+id = "vimanam"
+name_ta = "விமானம்"
+name = "tower over the sanctum"
+keywords = ["vimana"]
+
+[[parts]]
+id = "deity"
+name_ta = "திருவுருவங்கள்"
+name = "deity images"
+keywords = ["utsavar", "maragathavalli", "moolavar", "thaayar", "thayar"]
+
+[[parts]]
+id = "road"
+name_ta = "சாலை"
+name = "approach road and footpath"
+keywords = ["street", "road"]
+
+[[parts]]
+id = "shops"
+name_ta = "கடைகள்"
+name = "shops beside the road"
+keywords = ["shop", "bazaar", "market"]
+
+[[parts]]
+id = "plan"
+name = "old drawings and plans"
+name_ta = "பழைய வரைபடங்கள்"
+keywords = ["drawing", "plan"]
