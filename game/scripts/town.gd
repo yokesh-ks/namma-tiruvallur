@@ -24,6 +24,26 @@ static func load_data() -> Dictionary:
 	return parsed
 
 
+## Closest road point at least min_distance from the target, so links never drop
+## the player inside a building or with the camera against a wall.
+static func road_point(town: Dictionary, target: Vector2, min_distance := 22.0) -> Vector2:
+	var best := target
+	var best_distance := INF
+	for road: Dictionary in town["roads"]:
+		var line: Array = road["points"]
+		for i in line.size() - 1:
+			var a := Vector2(line[i][0], line[i][1])
+			var b := Vector2(line[i + 1][0], line[i + 1][1])
+			var steps := maxi(1, ceili(a.distance_to(b) / 3.0))
+			for step in steps + 1:
+				var p := a.lerp(b, float(step) / steps)
+				var distance := p.distance_to(target)
+				if distance >= min_distance and distance < best_distance:
+					best = p
+					best_distance = distance
+	return best
+
+
 func _ready() -> void:
 	data = load_data()
 	var half: float = data["half_size"]

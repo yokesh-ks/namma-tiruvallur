@@ -13,6 +13,7 @@ Install [Godot 4.8](https://godotengine.org/download) with its web export templa
 mkdir -p build/web
 godot --headless --path game --import
 godot --headless --path game --export-release Web ../build/web/index.html
+python3 tools/build_site.py            # no-3D directory at /directory/
 python3 -m http.server -d build/web 8060   # open http://localhost:8060/?stats
 ```
 

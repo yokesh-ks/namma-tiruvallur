@@ -30,7 +30,8 @@ jobs:
           mkdir -p build/web
           $godot --headless --path game --export-release Web ../build/web/index.html
           test -s build/web/index.wasm
-          total=0; for f in build/web/*; do total=$((total + $(gzip -9c "$f" | wc -c))); done
+          python3 tools/build_site.py
+          total=0; for f in build/web/*; do [ -f "$f" ] || continue; total=$((total + $(gzip -9c "$f" | wc -c))); done
           echo "Gzipped download: $total bytes (budget 10000000)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:

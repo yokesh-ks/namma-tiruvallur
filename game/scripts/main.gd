@@ -28,9 +28,32 @@ func _ready() -> void:
 	add_child(ui)
 	player.ui = ui
 
+	_go_to_linked(town.data)
+
 	people.nearby_changed.connect(ui.set_nearby)
 	ui.meet_requested.connect(_meet)
 	ui.respawn_requested.connect(func() -> void: player.respawn(_start, _start_yaw))
+
+
+## Puts the player next to the person or place named in ?at=, looking at it.
+func _go_to_linked(data: Dictionary) -> void:
+	if not OS.has_feature("web"):
+		return
+	var id := str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('at') || ''"))
+	if id.is_empty():
+		return
+	for person: Dictionary in PeopleLayer.load_people(PeopleLayer.DATA_PATH):
+		if person["id"] == id:
+			player.respawn(Vector3(person["spot"]["x"] + 4.0, 0.1, person["spot"]["z"]), PI / 2)
+			return
+	for place: Dictionary in data["places"]:
+		if place["id"] == id:
+			if "way/" + id.trim_prefix("way-") == Town.TEMPLE: # the start point already faces the gateway
+				return
+			var at := Town.road_point(data, Vector2(place["x"], place["z"]))
+			var toward := Vector2(place["x"], place["z"]) - at
+			player.respawn(Vector3(at.x, 0.1, at.y), atan2(-toward.x, -toward.y))
+			return
 
 
 func _unhandled_input(event: InputEvent) -> void:
