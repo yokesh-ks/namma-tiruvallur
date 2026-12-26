@@ -16,7 +16,7 @@ from .models import Config, Status
 NEAR_DUPLICATE_BITS = 6
 MIN_LONG_SIDE = 640
 MIN_SHARPNESS = 60.0  # variance of the Laplacian on a copy scaled to 1024 pixels
-WEBP_QUALITY = 82
+WEBP_QUALITY = 92
 
 
 def sharpness(image: Image.Image) -> float:
