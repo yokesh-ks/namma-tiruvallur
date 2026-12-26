@@ -11,6 +11,7 @@ const ROAD := Color("#4b4846")
 const WATER := Color("#3f6b66")
 const STONE := Color("#9a938a")
 const KERB := Color("#c9c2b4")
+const TEMPLE_TANK_POINT := Vector2(-30, 105) # inside the mapped water beside the temple
 const WALLS: Array[Color] = [Color("#d9b48f"), Color("#c98d73"), Color("#e3d3ae"), Color("#9fb3a3"), Color("#c7a96b")]
 
 ## Sun angle and colour, sky, ambient light and fog for each time of day (FR-7).
@@ -122,9 +123,12 @@ func _apply_time() -> void:
 
 func _buildings() -> void:
 	var sacred := {} # outline id -> name, for structures that must not be invented
+	var modelled := {} # outline id -> name, for the temple built from photos
 	for landmark: Dictionary in Landmarks.load_all(data):
 		if landmark.get("model", "") == "awaiting_reference":
 			sacred[landmark["osm"]] = landmark["name"]
+		elif landmark.get("model", "") == "partial_from_photos":
+			modelled[landmark["osm"]] = landmark["name"]
 	for road: Dictionary in data["roads"]:
 		if road["class"] == "primary":
 			var line := _points(road["points"])
@@ -133,6 +137,10 @@ func _buildings() -> void:
 	var i := 0
 	for building: Dictionary in data["buildings"]:
 		var ring := _points(building["points"])
+		if modelled.has(building["osm"]):
+			_use_cell(ring[0])
+			Temple.new(self).temple(ring, modelled[building["osm"]])
+			continue
 		if sacred.has(building["osm"]) or building.get("worship", false):
 			_awaiting_reference(ring, building["height"], sacred.get(building["osm"], "Place of worship"))
 			continue
@@ -168,8 +176,8 @@ func _awaiting_reference(ring: PackedVector2Array, height: float, title: String)
 
 
 func _tank(ring: PackedVector2Array) -> void:
-	# A flat reflective plane, not simulated water (PRD section 7.3). Nothing is built round it:
-	# a temple tank's edge and steps must come from a reference (docs/accuracy-rules.md).
+	# A flat reflective plane, not simulated water (PRD section 7.3). Only the temple tank has
+	# anything built round or in it, from photographs (temple.gd).
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var indices := Geometry2D.triangulate_polygon(ring)
@@ -184,6 +192,9 @@ func _tank(ring: PackedVector2Array) -> void:
 	material.roughness = 0.1
 	st.set_material(material)
 	_instance(st.commit())
+	if Geometry2D.is_point_in_polygon(TEMPLE_TANK_POINT, ring):
+		Temple.new(self).tank(ring)
+		return
 	for i in ring.size():
 		_barrier(ring[i], ring[(i + 1) % ring.size()])
 

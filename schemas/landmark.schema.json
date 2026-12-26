@@ -30,7 +30,8 @@
     },
     "model": {
       "enum": [
-        "awaiting_reference"
+        "awaiting_reference",
+        "partial_from_photos"
       ]
     },
     "view": {

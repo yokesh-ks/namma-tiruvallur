@@ -1,6 +1,6 @@
 # Namma Tiruvallur
 
-A browser-based, walkable 3D Tiruvallur with consented local profiles. Streets and building footprints come from OpenStreetMap; colours and shapes are placeholders, temples are plain blocks until a reference is supplied, and the only profile is a sample.
+A browser-based, walkable 3D Tiruvallur with consented local profiles. Streets and building footprints come from OpenStreetMap; colours and shapes are placeholders, the main temple is a partial model from open photos and other temples are plain blocks, and the only profile is a sample.
 
 - [Product requirements](docs/PRD.md)
 - [What is built and what is left](docs/status.md)

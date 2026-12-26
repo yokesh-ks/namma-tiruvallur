@@ -6,11 +6,11 @@
       "name": "Veeraraghava Swamy Temple",
       "name_ta": "வீரராகவ ஸ்வாமி கோவில்",
       "osm": "way/910297560",
-      "model": "awaiting_reference",
+      "model": "partial_from_photos",
       "view": "start",
-      "description": "Temple to Vishnu as Veeraraghava Perumal, with a gateway tower inside a granite wall. In 3D it is a plain block: its shape is awaiting a reference.",
+      "description": "Temple to Vishnu as Veeraraghava Perumal, with a gateway tower inside a granite wall. In 3D it is a partial model from open photos: the walls, entrance hall and tower shape, without carvings or figures. Not yet checked.",
       "history": "It is counted among the 108 Divya Desams praised in the Alvar saints' Tamil hymns of the 6th to 9th centuries. It is believed to have been begun by the Pallavas in the late 8th century, with later additions including by the Thanjavur Nayaks, and it has three inscriptions from the Chola period. The Ahobila Matha administers it.",
-      "notes": "Sources differ on whether the gateway tower has five or seven tiers. No tower, entrance or deity is modelled until a reference is provided.",
+      "notes": "The cited article says both five and seven tiers; five storeys are visible above the base in the photos, so five are modelled. No carving, figure or deity is modelled. Colours follow 2008 photos; the tower has since been repainted.",
       "verified": false,
       "sources": [
         { "title": "Wikipedia: Veeraraghava Swamy Temple", "url": "https://en.wikipedia.org/wiki/Veeraraghava_Swamy_Temple", "licence": "CC BY-SA 4.0", "accessed": "2026-12-26" }
@@ -23,7 +23,7 @@
       "name_ta": "",
       "osm": "way/174970717",
       "view_distance": 110,
-      "description": "The large water body beside the temple, shown as a flat surface only: its edge and steps are awaiting a reference.",
+      "description": "The large water body beside the temple, shown with its striped wall, sloping sides and central pavilion in plain shapes. Steps, railing and pillars are not modelled.",
       "history": "The temple's tank is called Hritayathabhanasini Pushkarni. No sourced history of the tank itself has been collected yet.",
       "notes": "OpenStreetMap maps this as an unnamed reservoir. Treating it as the temple tank is our inference; the cited article places the tank west of the temple, and this shape lies to the south-west.",
       "verified": false,
