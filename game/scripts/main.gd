@@ -29,6 +29,11 @@ func _ready() -> void:
 	ui = preload("res://scenes/UILayer.tscn").instantiate()
 	add_child(ui)
 	player.ui = ui
+	var sound := Soundscape.new()
+	add_child(sound)
+	player.sound = sound
+	ui.sound_toggled.connect(sound.set_enabled)
+	ui.time_requested.connect(func() -> void: ui.set_time(town.next_time()))
 
 	_landmarks = Landmarks.load_all(town.data)
 	_go_to_linked(town.data)

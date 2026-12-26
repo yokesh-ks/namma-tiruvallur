@@ -46,15 +46,8 @@ func _spawn(person: Dictionary) -> void:
 	shape.position.y = 1.0
 	area.add_child(shape)
 
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.3
-	mesh.height = 1.7
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(person.get("look", {}).get("color", "#b5563c"))
-	mesh.material = material
-	var figure := MeshInstance3D.new()
-	figure.mesh = mesh
-	figure.position.y = 0.85
+	var figure := Figure.new(Color(person.get("look", {}).get("color", "#b5563c")))
+	figure.rotation.y = -PI / 2 # facing east, toward the start point
 	area.add_child(figure)
 
 	var label := Label3D.new()
@@ -68,9 +61,11 @@ func _spawn(person: Dictionary) -> void:
 	area.body_entered.connect(func(body: Node3D) -> void:
 		if body is Player:
 			nearby = person
+			figure.waving = true
 			nearby_changed.emit(person))
 	area.body_exited.connect(func(body: Node3D) -> void:
 		if body is Player and nearby == person:
+			figure.waving = false
 			nearby = {}
 			nearby_changed.emit({}))
 	add_child(area)

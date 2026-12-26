@@ -8,13 +8,14 @@ const RUN_SPEED := 6.0
 const DRAG_THRESHOLD := 10.0
 
 var ui: UILayer
+var sound: Soundscape
 var _yaw := 0.0
 var _pitch := -0.3
 var _zoom := 6.0
 var _pivot: Node3D
 var _arm: SpringArm3D
 var _camera: Camera3D
-var _body: Node3D
+var _body: Figure
 var _target: Variant = null # Vector3 while walking to a clicked point
 var _stuck_time := 0.0
 var _press: Dictionary = {} # pointer id -> {"start": Vector2, "dragged": bool}
@@ -29,11 +30,8 @@ func _ready() -> void:
 	collider.position.y = HEIGHT / 2
 	add_child(collider)
 
-	_body = Node3D.new()
+	_body = Figure.new()
 	add_child(_body)
-	_part(CapsuleMesh.new(), Vector3(0, 0.72, 0), Vector3(0.6, 0.72, 0.6), Color("#2f5d8c"))
-	_part(SphereMesh.new(), Vector3(0, 1.57, 0), Vector3(0.3, 0.3, 0.3), Color("#8a5a3c"))
-	_part(BoxMesh.new(), Vector3(0, 1.57, -0.16), Vector3(0.18, 0.06, 0.04), Color("#222222")) # face
 
 	_pivot = Node3D.new()
 	_pivot.position.y = 1.55
@@ -55,6 +53,7 @@ func respawn(pos: Vector3, yaw := 0.0) -> void:
 	velocity = Vector3.ZERO
 	_target = null
 	_yaw = yaw
+	_body.rotation.y = yaw
 	_pitch = -0.3
 	_apply_camera()
 
@@ -84,6 +83,10 @@ func _physics_process(delta: float) -> void:
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
 	var before := global_position
 	move_and_slide()
+	var moved := Vector2(global_position.x - before.x, global_position.z - before.z).length()
+	_body.speed = moved / delta
+	if sound and is_on_floor():
+		sound.walked(moved)
 
 	if direction != Vector3.ZERO:
 		_body.rotation.y = lerp_angle(_body.rotation.y, atan2(-direction.x, -direction.z), 12.0 * delta)
@@ -162,14 +165,3 @@ func _apply_camera() -> void:
 	_pivot.rotation = Vector3(_pitch, _yaw, 0)
 	_arm.spring_length = _zoom
 
-
-func _part(mesh: PrimitiveMesh, pos: Vector3, size: Vector3, color: Color) -> void:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	mesh.material = material
-	var instance := MeshInstance3D.new()
-	instance.mesh = mesh
-	instance.position = pos
-	# Primitive meshes are 1 m wide; capsules are 2 m tall by default.
-	instance.scale = size
-	_body.add_child(instance)

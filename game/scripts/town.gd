@@ -11,7 +11,18 @@ const WATER := Color("#3f6b66")
 const STONE := Color("#9a938a")
 const WALLS: Array[Color] = [Color("#d9b48f"), Color("#c98d73"), Color("#e3d3ae"), Color("#9fb3a3"), Color("#c7a96b")]
 
+## Sun angle and colour, sky, ambient light and fog for each time of day (FR-7).
+const TIMES := [
+	{"name": "Afternoon", "pitch": -38.0, "sun": Color("#ffe3b8"), "energy": 0.8, "top": Color("#7fa9d6"), "horizon": Color("#ecd9bd"), "ambient": 0.55, "fog": Color("#e6d3b3")},
+	{"name": "Evening", "pitch": -10.0, "sun": Color("#ff9a5a"), "energy": 0.7, "top": Color("#4c5f96"), "horizon": Color("#f0a46c"), "ambient": 0.45, "fog": Color("#c98f74")},
+	{"name": "Night", "pitch": -55.0, "sun": Color("#8fa6d8"), "energy": 0.18, "top": Color("#0b1026"), "horizon": Color("#232a45"), "ambient": 0.9, "fog": Color("#1c2238")},
+]
+
 var data: Dictionary
+var time_index := 0
+var _sun: DirectionalLight3D
+var _sky: ProceduralSkyMaterial
+var _environment: Environment
 var _solid := PackedVector3Array() # wall triangles for one shared collision shape
 var _painted: SurfaceTool
 
@@ -60,6 +71,26 @@ func _ready() -> void:
 	_commit_painted()
 	_collision()
 	_place_labels()
+	_apply_time()
+
+
+## Moves to the next time of day and returns its name.
+func next_time() -> String:
+	time_index = (time_index + 1) % TIMES.size()
+	_apply_time()
+	return TIMES[time_index]["name"]
+
+
+func _apply_time() -> void:
+	var time: Dictionary = TIMES[time_index]
+	_sun.rotation_degrees = Vector3(time["pitch"], -55, 0)
+	_sun.light_color = time["sun"]
+	_sun.light_energy = time["energy"]
+	_sky.sky_top_color = time["top"]
+	_sky.sky_horizon_color = time["horizon"]
+	_sky.ground_horizon_color = time["horizon"]
+	_environment.ambient_light_energy = time["ambient"]
+	_environment.fog_light_color = time["fog"]
 
 
 func _buildings() -> void:
@@ -271,10 +302,11 @@ func _light_and_sky() -> void:
 	sun.rotation_degrees = Vector3(-38, -55, 0)
 	sun.light_color = Color("#ffe3b8")
 	sun.light_energy = 0.8
-	sun.shadow_enabled = true
+	sun.shadow_enabled = not DisplayServer.is_touchscreen_available() # phones skip shadows
 	sun.directional_shadow_max_distance = 60.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(sun)
+	_sun = sun
 
 	var sky_material := ProceduralSkyMaterial.new()
 	sky_material.sky_top_color = Color("#7fa9d6")
@@ -283,6 +315,7 @@ func _light_and_sky() -> void:
 	sky_material.ground_bottom_color = Color("#8a7760")
 	var sky := Sky.new()
 	sky.sky_material = sky_material
+	_sky = sky_material
 
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -295,4 +328,5 @@ func _light_and_sky() -> void:
 	env.fog_sky_affect = 0.2
 	var world := WorldEnvironment.new()
 	world.environment = env
+	_environment = env
 	add_child(world)

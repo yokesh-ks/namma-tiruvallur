@@ -4,6 +4,8 @@ extends CanvasLayer
 
 signal meet_requested
 signal respawn_requested
+signal time_requested
+signal sound_toggled(on: bool)
 
 var joystick: Joystick
 var _prompt: Button
@@ -14,6 +16,9 @@ var _card_page := ""
 var _met: Label
 var _stats: Label
 var _stats_clock := 0.0
+var _time: Button
+var _slow: Button
+var _slow_seconds := 0.0
 
 
 func _ready() -> void:
@@ -26,26 +31,37 @@ func _ready() -> void:
 	if touch: # phones shrink the 720 px design height, so enlarge the UI
 		get_window().content_scale_factor = 1.5
 	var help := _text("Streets © OpenStreetMap contributors (ODbL). Buildings are placeholders.\n" + ("Joystick to walk, drag to look, tap the ground to go there." if touch else "WASD or arrows to walk, Shift to run, drag to look, wheel to zoom, click to go. E meet, R restart, F3 stats."))
-	help.position = Vector2(16, 12)
 	help.custom_minimum_size.x = 460 if touch else 560
-	root.add_child(help)
+	var notes := VBoxContainer.new()
+	notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notes.position = Vector2(16, 12)
+	root.add_child(notes)
+	notes.add_child(help)
 
 	_met = _text("")
-	_met.position = Vector2(16, 86)
 	_met.custom_minimum_size.x = 400
-	root.add_child(_met)
+	notes.add_child(_met)
 
-	var restart := Button.new()
-	restart.text = "Return to start"
-	restart.focus_mode = Control.FOCUS_NONE
-	restart.pressed.connect(func() -> void: respawn_requested.emit())
-	root.add_child(restart)
-	restart.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	var bar := VBoxContainer.new()
+	root.add_child(bar)
+	_button(bar, "Return to start").pressed.connect(func() -> void: respawn_requested.emit())
+	_time = _button(bar, "Time: Afternoon")
+	_time.pressed.connect(func() -> void: time_requested.emit())
+	var sound := _button(bar, "Sound: off")
+	sound.toggle_mode = true
+	sound.toggled.connect(func(on: bool) -> void:
+		sound.text = "Sound: on" if on else "Sound: off"
+		sound_toggled.emit(on))
+	_slow = _button(bar, "Running slowly? Open the directory")
+	_slow.visible = false
+	_slow.pressed.connect(func() -> void: JavaScriptBridge.eval("location.href = 'directory/'"))
+	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 
 	_stats = _text("")
 	root.add_child(_stats)
 	_stats.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
-	_stats.offset_top = 60
+	_stats.offset_top = 170
 	_stats.offset_left = -220
 	_stats.visible = OS.has_feature("web") and str(JavaScriptBridge.eval("location.search")).contains("stats")
 
@@ -138,7 +154,24 @@ func toggle_stats() -> void:
 	_stats.visible = not _stats.visible
 
 
+func set_time(name: String) -> void:
+	_time.text = "Time: " + name
+
+
+func _button(parent: Control, text: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size.y = 40
+	parent.add_child(button)
+	return button
+
+
 func _process(delta: float) -> void:
+	# After ten slow seconds in a browser, point to the directory (PRD section 11.6).
+	if OS.has_feature("web") and not _slow.visible:
+		_slow_seconds = _slow_seconds + delta if Engine.get_frames_per_second() < 24 else 0.0
+		_slow.visible = _slow_seconds > 10.0
 	_stats_clock += delta
 	if _stats.visible and _stats_clock > 0.5:
 		_stats_clock = 0.0
