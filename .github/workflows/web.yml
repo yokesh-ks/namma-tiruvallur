@@ -1,0 +1,38 @@
+name: Web build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      V: 4.8-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot and web templates
+        run: |
+          base=https://github.com/godotengine/godot-builds/releases/download/$V
+          cd "$RUNNER_TEMP"
+          curl -sSfLO $base/Godot_v${V}_linux.x86_64.zip
+          curl -sSfLO $base/Godot_v${V}_export_templates.tpz
+          curl -sSfLO $base/SHA512-SUMS.txt
+          grep -E " Godot_v${V}_(linux\.x86_64\.zip|export_templates\.tpz)$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q Godot_v${V}_linux.x86_64.zip
+          mv Godot_v${V}_linux.x86_64 godot
+          dir=$HOME/.local/share/godot/export_templates/${V/-/.}
+          mkdir -p $dir
+          unzip -q -j Godot_v${V}_export_templates.tpz 'templates/web*' 'templates/version.txt' -d $dir
+      - name: Check, export and report size
+        run: |
+          godot="$RUNNER_TEMP/godot"
+          $godot --headless --path game --import
+          $godot --headless --path game -s ../tools/check_game.gd
+          mkdir -p build/web
+          $godot --headless --path game --export-release Web ../build/web/index.html
+          test -s build/web/index.wasm
+          total=0; for f in build/web/*; do total=$((total + $(gzip -9c "$f" | wc -c))); done
+          echo "Gzipped download: $total bytes (budget 10000000)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: build/web

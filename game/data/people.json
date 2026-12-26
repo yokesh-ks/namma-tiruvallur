@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "people": [
+    {
+      "id": "sample-flower-seller",
+      "name": "Sample Person",
+      "role": "Flower seller",
+      "affiliation": "Placeholder stall",
+      "bio": "This profile is invented to test the walk-up-and-meet flow. No real person is described.",
+      "spot": { "x": 2.0, "z": 30 },
+      "look": { "color": "#b5563c" },
+      "links": [],
+      "status": "sample"
+    }
+  ]
+}

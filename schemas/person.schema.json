@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Person",
+  "type": "object",
+  "required": ["id", "name", "role", "bio", "spot", "look", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "name": { "type": "string" },
+    "role": { "type": "string" },
+    "affiliation": { "type": "string" },
+    "bio": { "type": "string", "maxLength": 280 },
+    "spot": { "type": "object", "required": ["x", "z"], "properties": { "x": { "type": "number" }, "z": { "type": "number" } } },
+    "look": { "type": "object" },
+    "links": { "type": "array", "items": { "type": "string", "format": "uri" } },
+    "consent": { "type": "object", "required": ["date", "scope", "expiry", "verifier"] },
+    "status": { "enum": ["sample", "verified", "archived"] },
+    "photo": { "type": "object", "required": ["attribution", "licence"] }
+  },
+  "if": { "properties": { "status": { "const": "verified" } } },
+  "then": { "required": ["consent"] }
+}

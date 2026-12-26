@@ -1,0 +1,9 @@
+# Local research material. Never commit or ship (PRD FR-23, section 10.5).
+reference_only/
+
+# Godot and build output
+game/.godot/
+build/
+*.tmp
+.env
+.DS_Store
