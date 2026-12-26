@@ -168,7 +168,8 @@ func _awaiting_reference(ring: PackedVector2Array, height: float, title: String)
 
 
 func _tank(ring: PackedVector2Array) -> void:
-	# A flat reflective plane, not simulated water (PRD section 7.3), with a low stone edge.
+	# A flat reflective plane, not simulated water (PRD section 7.3). Nothing is built round it:
+	# a temple tank's edge and steps must come from a reference (docs/accuracy-rules.md).
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var indices := Geometry2D.triangulate_polygon(ring)
@@ -184,7 +185,7 @@ func _tank(ring: PackedVector2Array) -> void:
 	st.set_material(material)
 	_instance(st.commit())
 	for i in ring.size():
-		_thick_wall(ring[i], ring[(i + 1) % ring.size()], 0.8, 1.0, Color(STONE, 0.0))
+		_barrier(ring[i], ring[(i + 1) % ring.size()])
 
 
 func _road(line: PackedVector2Array, width: float) -> void:
@@ -229,6 +230,14 @@ func _prism(ring: PackedVector2Array, base: float, height: float, color: Color, 
 	for i in range(0, indices.size(), 3):
 		var p := [ring[indices[i]], ring[indices[i + 1]], ring[indices[i + 2]]]
 		_tri(_painted, Vector3(p[0].x, top, p[0].y), Vector3(p[1].x, top, p[1].y), Vector3(p[2].x, top, p[2].y), Vector3.UP)
+
+
+## An unseen wall that stops people walking into water.
+func _barrier(a: Vector2, b: Vector2) -> void:
+	var low_a := Vector3(a.x, 0, a.y)
+	var low_b := Vector3(b.x, 0, b.y)
+	var up := Vector3(0, 1.0, 0)
+	_solid.append_array(PackedVector3Array([low_a, low_b, low_b + up, low_a, low_b + up, low_a + up]))
 
 
 func _thick_wall(a: Vector2, b: Vector2, height: float, thickness: float, color: Color) -> void:

@@ -13,4 +13,4 @@ It applies to every temple and religious structure, of any faith.
 - Before publishing a model, check it against the reference element by element, including counts, and record who checked it.
 
 ## Current state
-No references have been provided. The Veeraraghava temple is a plain block. Its wall, entrances and tower are not modelled. The tank beside it is shown only as the mapped water outline with a low plain edge, with no steps or structures.
+No references have been provided. The Veeraraghava temple is a plain block. Its wall, entrances and tower are not modelled. The tank beside it is shown only as the mapped water outline with no edge, steps or structures. An unseen barrier stops people walking into the water.
