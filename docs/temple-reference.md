@@ -13,25 +13,30 @@ Status: partial, **not checked by the owner**. It does not yet meet the rule in 
 
 The photos were looked at while writing shapes in code; none is copied into the game. Photos on Google Maps were viewed but not used for any count or shape, because Google's terms forbid building 3D models from its imagery.
 
+| [Tiruvallur temple1](https://commons.wikimedia.org/wiki/File:Tiruvallur_temple1.jpg) (2016) | Ssriram mt | CC BY-SA 4.0 | Street arch, used as a texture |
+| [Tiruvallur7](https://commons.wikimedia.org/wiki/File:Tiruvallur7.jpg) (2016) | Ssriram mt | CC BY-SA 4.0 | East entrance and tower, used as a texture |
+
 ## Modelled
-- Tower: plain base, 5 storeys, barrel roof with two horned ends, 7 finials. Openings: top 2 storeys on the east face, top 3 on the west.
-- Entrance hall: 4 pillars in the front row, name board (no lettering), eave, parapet with a raised centre.
+- Street arch: the photograph on the front of three pillars and the beam, with plain solid shapes behind and gate panels across the bays. Gates do not block walking.
+- East entrance and tower: the photograph on the front, with plain solid shapes behind.
 - Compound wall on the mapped outline, open at the entrance.
-- Tank: red and white striped wall, red-brown sides, pavilion with a tiered roof and gold finial.
+- Tank: red and white striped wall, red-brown sides, pavilion in plain shapes.
+
+This replaces the earlier plain-shape tower and hall. Carvings, figures and lettering now appear exactly as photographed, on the front faces only.
 
 ## Estimated or inferred, please check
-- All sizes and heights. The tower is about 22 m in the model.
-- The entrance's position on the east wall, taken from the approach street.
-- The pavilion's position (middle of the mapped water) and that this water is the temple tank.
-- Colours follow the 2008 photos. Later photos show the tower repainted in many colours.
+- All sizes and heights, including the arch (16 m wide) and entrance (14 m wide).
+- The arch's position, at the road end of the approach street.
+- The entrance, tank pavilion and tank identification, as before.
+- The arch's right pillar is cut off in the photo, so both side pillars use the left pillar's picture.
+- Footprints from Google Open Buildings that stood on the open ground before the entrance were removed.
+- The bottoms of the entrance grilles are stretched to reach the ground, to leave out people.
 
-## Left out, because it is unclear or cannot be reproduced faithfully
-- Every carving, figure and deity, including those on the parapet and the reclining form in the central niche.
-- Lettering and religious symbols.
-- Pillars behind the front row, and pillars of the tank pavilion (count unclear).
-- Individual tank steps and the railing.
-- Everything inside the walls: sanctum tower, shrines, flagpole and courtyards.
-- The street entrance arch and the four-pillared stone hall on the approach: their exact positions are not known.
+## Not there
+- Sides and backs of the arch, entrance and tower, which are plain.
+- Real depth: from an angle the faces look flat.
+- Everything inside the walls, the tank steps and pavilion pillars.
+- Shops, buildings and signboards around the arch.
 
 ## Photos needed (your own, or with permission)
 1. East entrance from straight ahead, whole height, as it looks today.

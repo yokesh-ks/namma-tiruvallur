@@ -1,19 +1,19 @@
 class_name Temple
 extends RefCounted
-## The Veeraraghava Swamy temple and its tank, built only from openly licensed photographs
-## (docs/temple-reference.md). Counts come from the photos; sizes are estimates. Carvings,
-## figures, deities and anything the photos do not show clearly are left out, not invented.
-## Not yet checked by the owner.
+## The Veeraraghava Swamy temple, its street arch and its tank, built only from openly licensed
+## photographs (docs/temple-reference.md). The front faces of the arch and the entrance are the
+## photographs themselves, so carvings and figures are as photographed; sizes are estimates and
+## the sides and backs are plain. Not yet checked by the owner.
 
-const TIERS := 5 # storeys above the plain base
-const KALASAMS := 7
-const FRONT_PILLARS: Array[float] = [0.0, 0.287, 0.755, 1.0] # across the hall front, from the south
+const PHOTOS := "res://data/photos/%s.photo" # WebP crops of Wikimedia Commons photos, CC BY-SA 4.0
+const ARCH_AT := Vector2(197.0, 16.9) # across the approach street, just inside the main road
+const ARCH_FACING := Vector2(0.9943, 0.106) # out along the street, towards the road
 const ENTRANCE_Z := 2.0 # in line with the approach street; inferred
 const GRANITE := Color("#8f877b")
-const CREAM := Color("#d9cdae") # the tower's paint in the 2008 photos
+const PAINT := Color("#a9928a") # plain mid-tone behind the painted tower
+const ARCH_YELLOW := Color("#e6cf7a")
+const ARCH_GREY := Color("#7d858f")
 const CORNICE := Color("#b9a98a")
-const KALASAM := Color("#7a3b35")
-const SIGN := Color("#2f7f9e")
 const DARK := Color("#2a241f")
 const BANK := Color("#8c4a36")
 const STRIPE_RED := Color("#a8362c")
@@ -28,9 +28,9 @@ func _init(town: Town) -> void:
 
 func temple(ring: PackedVector2Array, title: String) -> void:
 	_compound_wall(ring)
-	_front_hall()
-	_tower()
-	_label("%s\nPartial model, not yet checked" % title, Vector3(52.0, 26.0, ENTRANCE_Z))
+	_entrance()
+	_arch()
+	_label("%s\nPartial model, not yet checked" % title, Vector3(58.0, 24.0, ENTRANCE_Z))
 
 
 func tank(ring: PackedVector2Array) -> void:
@@ -52,57 +52,104 @@ func _compound_wall(ring: PackedVector2Array) -> void:
 			continue
 		var south := a if a.y > b.y else b
 		var north := b if a.y > b.y else a
-		_town._thick_wall(south, _on_edge(south, north, ENTRANCE_Z + 6.5), 5.0, 1.2, Color(GRANITE, 0.0))
-		_town._thick_wall(_on_edge(south, north, ENTRANCE_Z - 6.5), north, 5.0, 1.2, Color(GRANITE, 0.0))
+		_town._thick_wall(south, _on_edge(south, north, ENTRANCE_Z + 7.3), 5.0, 1.2, Color(GRANITE, 0.0))
+		_town._thick_wall(_on_edge(south, north, ENTRANCE_Z - 7.3), north, 5.0, 1.2, Color(GRANITE, 0.0))
 
 
 func _on_edge(a: Vector2, b: Vector2, z: float) -> Vector2:
 	return a.lerp(b, inverse_lerp(a.y, b.y, z))
 
 
-## Pillared hall in front of the tower: four pillars in the front row, the blue name board,
-## the stone eave and the parapet. Rows behind, and all figures, are not modelled.
-func _front_hall() -> void:
-	var front := 62.0
-	for fraction in FRONT_PILLARS:
-		var z := ENTRANCE_Z + 4.8 - fraction * 9.6
-		_box(Vector2(front, z), Vector2(0.55, 0.55), 0.0, 5.0, GRANITE, true)
-	_box(Vector2(58.0, ENTRANCE_Z), Vector2(3.0, 10.4), 0.0, 5.0, DARK, true)
-	_box(Vector2(59.6, ENTRANCE_Z), Vector2(6.0, 10.4), 5.6, 0.4, GRANITE, false)
-	_box(Vector2(front + 0.35, ENTRANCE_Z), Vector2(0.15, 10.0), 5.0, 0.6, SIGN, false)
-	_box(Vector2(59.6, ENTRANCE_Z), Vector2(5.4, 10.0), 6.0, 1.3, CREAM, false)
-	_box(Vector2(front, ENTRANCE_Z), Vector2(0.8, 3.6), 7.3, 1.7, CREAM, false) # raised centre of the parapet
+## East entrance: the gate, hall front and tower as one photographed face, with plain solid
+## shapes behind for depth, each kept inside the photographed outline.
+func _entrance() -> void:
+	_box(Vector2(58.2, ENTRANCE_Z), Vector2(7.6, 12.6), 0.0, 7.6, PAINT.darkened(0.55), true)
+	var base := 7.6
+	for width: float in [7.0, 5.6, 4.2]:
+		_box(Vector2(58.0, ENTRANCE_Z), Vector2(7.8, width), base, 2.4, PAINT, false)
+		base += 2.4
+	# Pixel positions below are on the photo scaled to 1200 x 1600.
+	var at := Vector2(62.3, ENTRANCE_Z)
+	var face := func(u: float, v: float, out: float) -> Vector3:
+		return Vector3(at.x + out, (1485.0 - v) / 79.0, at.y + (625.0 - u) / 79.0)
+	_photo("east_top", Rect2(55, 150, 1140, 825), PackedVector2Array([
+		Vector2(58, 885), Vector2(112, 835), Vector2(105, 745), Vector2(130, 700), Vector2(175, 685),
+		Vector2(215, 672), Vector2(262, 690), Vector2(265, 620), Vector2(300, 490), Vector2(355, 340),
+		Vector2(375, 320), Vector2(372, 195), Vector2(410, 188), Vector2(410, 153), Vector2(732, 153),
+		Vector2(732, 193), Vector2(772, 200), Vector2(775, 320), Vector2(808, 450), Vector2(855, 620),
+		Vector2(862, 692), Vector2(940, 695), Vector2(968, 675), Vector2(1052, 683), Vector2(1078, 735),
+		Vector2(1140, 765), Vector2(1135, 848), Vector2(1192, 892), Vector2(1135, 925),
+		Vector2(1135, 975), Vector2(112, 975), Vector2(112, 915)]), face, 0.0)
+	for grill: Array in [["east_grill_left", 95.0, 440.0], ["east_grill_right", 808.0, 1140.0]]:
+		_photo(grill[0], Rect2(grill[1], 975, grill[2] - grill[1], 510), PackedVector2Array([
+			Vector2(grill[1], 975), Vector2(grill[2], 975), Vector2(grill[2], 1485), Vector2(grill[1], 1485)]), face, 0.0)
 
 
-## Rajagopuram: plain base, five storeys, a barrel roof with horned ends and seven kalasams.
-func _tower() -> void:
-	var centre := Vector2(52.5, ENTRANCE_Z)
-	var base := 6.0
-	var storey := 2.4
-	_box(centre, Vector2(8.0, 13.0), 0.0, base, GRANITE, true)
-	_box(centre + Vector2(4.02, 0), Vector2(0.1, 2.6), 0.0, 3.6, DARK, false) # passage
-	for tier in TIERS:
-		var t := float(tier) / (TIERS - 1)
-		var size := Vector2(lerpf(7.6, 4.8, t), lerpf(12.6, 8.4, t))
-		var bottom := base + tier * storey
-		_box(centre, size, bottom, storey - 0.35, CREAM, false)
-		_box(centre, size + Vector2(0.5, 0.5), bottom + storey - 0.35, 0.35, CORNICE, false)
-		# Central openings: the top two storeys on the east face, the top three on the west.
-		for face: float in [1.0, -1.0]:
-			if tier >= (TIERS - 2 if face > 0 else TIERS - 3):
-				_box(centre + Vector2(face * size.x / 2, 0), Vector2(0.1, 0.9), bottom + 0.3, 1.4, DARK, false)
-	var roof := base + TIERS * storey
-	for step in 4:
-		var depth := 4.4 * cos(step * 0.36)
-		_box(centre, Vector2(depth, 8.0), roof + step * 0.55, 0.55, CREAM, false)
-	var ridge := roof + 2.2
-	for end: float in [-1.0, 1.0]:
-		_box(centre + Vector2(0, end * 4.2), Vector2(1.8, 0.5), roof, 3.4, CREAM, false)
-	for i in KALASAMS:
-		var at := centre + Vector2(0, lerpf(-3.2, 3.2, float(i) / (KALASAMS - 1)))
-		_box(at, Vector2(0.25, 0.25), ridge, 0.35, KALASAM, false)
-		_box(at, Vector2(0.55, 0.55), ridge + 0.35, 0.55, KALASAM, false)
-		_box(at, Vector2(0.14, 0.14), ridge + 0.9, 0.5, KALASAM, false)
+## The arch over the approach street: three grey-blue pillars, the painted crown and both name
+## boards. Pixel positions are on the arch photo scaled to 1600 x 1200.
+func _arch() -> void:
+	var along := Vector2(-ARCH_FACING.y, ARCH_FACING.x) # towards the viewer's left
+	var face := func(u: float, v: float, out: float) -> Vector3:
+		var p := ARCH_AT + along * (700.0 - u) / 100.0 + ARCH_FACING * out
+		return Vector3(p.x, (1120.0 - v) / 100.0, p.y)
+	_photo("arch_top", Rect2(0, 40, 1600, 430), PackedVector2Array([
+		Vector2(0, 300), Vector2(65, 290), Vector2(85, 170), Vector2(130, 116), Vector2(178, 120),
+		Vector2(232, 160), Vector2(236, 218), Vector2(280, 214), Vector2(320, 152), Vector2(372, 222),
+		Vector2(420, 222), Vector2(455, 160), Vector2(510, 135), Vector2(565, 165), Vector2(592, 255),
+		Vector2(660, 245), Vector2(695, 168), Vector2(735, 245), Vector2(795, 240), Vector2(793, 160),
+		Vector2(880, 98), Vector2(912, 48), Vector2(958, 72), Vector2(952, 102), Vector2(1045, 170),
+		Vector2(1045, 250), Vector2(1085, 232), Vector2(1113, 180), Vector2(1150, 248), Vector2(1215, 238),
+		Vector2(1288, 158), Vector2(1372, 240), Vector2(1430, 238), Vector2(1460, 190), Vector2(1500, 248),
+		Vector2(1540, 192), Vector2(1600, 172), Vector2(1600, 450), Vector2(0, 434)]), face, 0.6)
+	_slab(face, 20.0, 1580.0, 300.0, 440.0, ARCH_YELLOW) # the beam, as seen from behind
+	# The middle pillar has a door; the side pillars do not, and use the left pillar's picture.
+	var middle := PackedVector2Array([Vector2(775, 475), Vector2(818, 448), Vector2(1025, 448), Vector2(1055, 478),
+		Vector2(1025, 560), Vector2(1030, 880), Vector2(1072, 1090), Vector2(1072, 1120),
+		Vector2(828, 1120), Vector2(838, 1000), Vector2(822, 600), Vector2(775, 560)])
+	_photo("arch_pillar", Rect2(760, 430, 315, 690), middle, face, 0.6)
+	_slab(face, 840.0, 1000.0, 440.0, 1120.0, ARCH_GREY)
+	# The left pillar's outline, stretched down to the ground (people hide its foot in the photo)
+	# and mirrored for the right pillar, which the photo cuts off.
+	var shaft := PackedVector2Array([Vector2(45, 448), Vector2(195, 448), Vector2(198, 525), Vector2(172, 560),
+		Vector2(170, 985), Vector2(75, 985), Vector2(80, 640), Vector2(45, 520)])
+	for pillar: Array in [[95.0, 1.0], [1555.0, -1.0]]:
+		var centre: float = pillar[0]
+		var mirror: float = pillar[1]
+		var side := func(u: float, v: float, out: float) -> Vector3:
+			return face.call(centre + mirror * (u - 122.0), 448.0 + (v - 448.0) * 672.0 / 537.0, out)
+		_photo("arch_side", Rect2(0, 448, 200, 537), shaft, side, 0.6)
+		_slab(face, centre - 45.0, centre + 45.0, 440.0, 1120.0, ARCH_GREY)
+	for panel: Array in [[135.0, 320.0], [475.0, 820.0], [1085.0, 1250.0], [1385.0, 1500.0]]:
+		_photo("arch_gate", Rect2(panel[0], 978, panel[1] - panel[0], 142), PackedVector2Array([
+			Vector2(panel[0], 978), Vector2(panel[1], 978), Vector2(panel[1], 1120), Vector2(panel[0], 1120)]), face, 0.0)
+
+
+## A plain solid block behind a photographed face, given in that photo's pixels.
+func _slab(face: Callable, left: float, right: float, top: float, bottom: float, colour: Color) -> void:
+	var ring := PackedVector2Array()
+	for corner: Array in [[left, -0.5], [right, -0.5], [right, 0.55], [left, 0.55]]:
+		var p: Vector3 = face.call(corner[0], bottom, corner[1])
+		ring.append(Vector2(p.x, p.z))
+	var low: float = face.call(left, bottom, 0.0).y
+	_town._prism(ring, low, face.call(left, top, 0.0).y - low, Color(colour, 0.0), low < 1.0)
+
+
+## A flat outline carrying its part of a photograph, visible from the front only.
+func _photo(name: String, area: Rect2, outline: PackedVector2Array, face: Callable, out: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var normal: Vector3 = (face.call(area.position.x, area.position.y, 1.0) - face.call(area.position.x, area.position.y, 0.0)).normalized()
+	var indices := Geometry2D.triangulate_polygon(outline)
+	for i in range(0, indices.size(), 3):
+		var corners: Array = []
+		var uv: Array = []
+		for k in 3:
+			var p := outline[indices[i + k]]
+			corners.append(face.call(p.x, p.y, out))
+			uv.append((p - area.position) / area.size)
+		_town._tri(st, corners[0], corners[1], corners[2], normal, uv)
+	st.set_material(_town.photo_material(PHOTOS % name))
+	_town._instance(st.commit())
 
 
 ## Red-brown sides sloping to the water. The individual steps and the railing are not modelled.

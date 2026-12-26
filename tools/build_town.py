@@ -149,7 +149,7 @@ def footprints(source, town):
     source: they are assumed, one or two storeys, and fixed per building.
     """
     segments = [s for road in town["roads"] for s in zip(road["points"], road["points"][1:])]
-    keep_out = [w["points"] for w in town["water"]] + [b["points"] for b in town["buildings"]]
+    keep_out = [w["points"] for w in town["water"]] + [b["points"] for b in town["buildings"]] + CONFIG.get("keep_clear", [])
     rows = []
     for feature in json.loads(source.read_text())["features"]:
         properties = feature["properties"]

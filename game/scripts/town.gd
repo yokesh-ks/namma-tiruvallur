@@ -30,6 +30,7 @@ var _solid := PackedVector3Array() # wall triangles for one shared collision sha
 var _painted: SurfaceTool
 var _cells: Dictionary = {} # Vector2i -> SurfaceTool
 var _facade := ShaderMaterial.new()
+var _photos: Dictionary = {} # path -> material
 var _props: StreetProps
 var _main_roads: Array = [] # segments whose frontage gets shops
 
@@ -118,7 +119,23 @@ func _apply_time() -> void:
 	_environment.ambient_light_energy = time["ambient"]
 	_environment.fog_light_color = time["fog"]
 	_facade.set_shader_parameter("night", time["night"])
+	for material: StandardMaterial3D in _photos.values():
+		material.albedo_color = Color.WHITE.darkened(0.65 * time["night"])
 	_props.set_night(time["night"])
+
+
+## Unshaded, so a photograph looks as it was taken; dimmed with the time of day.
+func photo_material(path: String) -> StandardMaterial3D:
+	if not _photos.has(path):
+		var image := Image.new()
+		image.load_webp_from_buffer(FileAccess.get_file_as_bytes(path))
+		image.generate_mipmaps()
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = ImageTexture.create_from_image(image)
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.disable_fog = true
+		_photos[path] = material
+	return _photos[path]
 
 
 func _buildings() -> void:

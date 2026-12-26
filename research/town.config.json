@@ -2,9 +2,37 @@
   "town": "Tiruvallur",
   "title": "Namma Tiruvallur",
   "area_status": "Draft: 800 m around the Veeraraghava temple. The MVP boundary is not yet confirmed.",
-  "origin": { "lat": 13.143278, "lon": 79.906722 },
+  "origin": {
+    "lat": 13.143278,
+    "lon": 79.906722
+  },
   "half_size_m": 800,
-  "start_near": { "lat": 13.14337, "lon": 79.9082 },
+  "start_near": {
+    "lat": 13.14337,
+    "lon": 79.9082
+  },
   "start_yaw_deg": 90,
-  "skip_categories": ["doctors"]
+  "skip_categories": [
+    "doctors"
+  ],
+  "keep_clear": [
+    [
+      [
+        62,
+        -6
+      ],
+      [
+        100,
+        -6
+      ],
+      [
+        100,
+        12
+      ],
+      [
+        62,
+        12
+      ]
+    ]
+  ]
 }

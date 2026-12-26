@@ -12,3 +12,4 @@ Every shipped asset and every local research pull gets a row (PRD sections 9.4 a
 
 Geometry is generated in code from the map data. No third-party models, textures or audio are included yet.
 | 2026-12-26 | Shape of the temple, entrance hall, tower and tank (`game/scripts/temple.gd`), modelled by looking at photos; no image is included | Wikimedia Commons, listed in `docs/temple-reference.md` | Ssriram mt, Rajeev Nair, VasuVR, Saravanandarling | CC BY-SA 3.0 / 4.0, CC BY 2.0 / 4.0, credit required | Temple and tank model |
+| 2026-12-26 | Photo textures of the arch and east entrance (`game/data/photos/`) | https://commons.wikimedia.org/wiki/File:Tiruvallur_temple1.jpg and File:Tiruvallur7.jpg | Ssriram mt | CC BY-SA 4.0, credit and share alike | Temple and arch faces |

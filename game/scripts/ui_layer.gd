@@ -31,7 +31,7 @@ func _ready() -> void:
 	add_child(root)
 
 	var touch := DisplayServer.is_touchscreen_available()
-	var help := _text("Map © OpenStreetMap contributors (ODbL). Buildings: Google Open Buildings (CC BY 4.0) via Overture. Looks and heights are assumed.\n" + ("Joystick to walk, drag to look, tap the ground to go there." if touch else "WASD or arrows to walk, Shift to run, drag to look, wheel to zoom, click to go. E meet, R restart, F3 stats."))
+	var help := _text("Map © OpenStreetMap contributors (ODbL). Buildings: Google Open Buildings (CC BY 4.0) via Overture. Looks and heights are assumed. Temple photos: Ssriram mt, CC BY-SA 4.0, Wikimedia Commons.\n" + ("Joystick to walk, drag to look, tap the ground to go there." if touch else "WASD or arrows to walk, Shift to run, drag to look, wheel to zoom, click to go. E meet, R restart, F3 stats."))
 	_help = help
 	var notes := VBoxContainer.new()
 	notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
