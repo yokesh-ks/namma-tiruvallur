@@ -146,7 +146,7 @@ def build():
         + section("Landmarks", [landmark_item(m) for m in landmarks], "No landmarks yet.")
         + section("Places", [place_item(p) for p in places], "No places yet.")
         + '</main><footer><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, '
-        f'ODbL 1.0. Extracted {escape(town["extracted"][:10])}. 3D building outlines also from <a href="https://sites.research.google/open-buildings/">Google Open Buildings</a> (CC BY 4.0) via <a href="https://docs.overturemaps.org/attribution/">Overture Maps</a>.</p><p><a href="privacy.html">Privacy notice (draft)</a></p></footer>'
+        f'ODbL 1.0. Extracted {escape(town["extracted"][:10])}.</p><p><a href="privacy.html">Privacy notice (draft)</a></p></footer>'
         f"<script>{SCRIPT}</script>"
     )
     OUT.mkdir(parents=True, exist_ok=True)

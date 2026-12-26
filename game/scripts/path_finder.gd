@@ -13,6 +13,8 @@ var _buckets: Dictionary = {} # Vector2i -> Array of [grown ring, bounds]
 
 func _init(town: Dictionary) -> void:
 	for shape: Dictionary in town["buildings"] + town["water"]:
+		if shape.get("flat", false):
+			continue
 		var ring := PackedVector2Array()
 		for p: Array in shape["points"]:
 			ring.append(Vector2(p[0], p[1]))

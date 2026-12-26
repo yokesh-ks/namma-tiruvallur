@@ -1,18 +1,19 @@
 class_name Town
 extends Node3D
-## Builds the town from data/town.json: real OpenStreetMap streets and footprints (ODbL).
-## Heights come from the map where it has them. Colours are invented placeholders.
+## Builds the town from data/town.json: OpenStreetMap streets and footprints (ODbL).
+## Verified only (docs/accuracy-rules.md): a mapped building is a flat outline on the ground
+## until data/verified.json gives it a height and a source. No scenery is generated.
 
 const DATA_PATH := "res://data/town.json"
-const FOOTPRINTS_PATH := "res://data/footprints.json"
+const VERIFIED_PATH := "res://data/verified.json"
 const CELL := 160.0 # metres; meshes are split into cells so unseen ones are skipped
 const GROUND := Color("#b59a78")
 const ROAD := Color("#4b4846")
 const WATER := Color("#3f6b66")
 const STONE := Color("#9a938a")
-const KERB := Color("#c9c2b4")
 const TEMPLE_TANK_POINT := Vector2(-30, 105) # inside the mapped water beside the temple
-const WALLS: Array[Color] = [Color("#d9b48f"), Color("#c98d73"), Color("#e3d3ae"), Color("#9fb3a3"), Color("#c7a96b")]
+const PLAIN := Color("#c9c0b0")
+const OUTLINE := Color("#6e6254")
 
 ## Sun angle and colour, sky, ambient light and fog for each time of day (FR-7).
 const TIMES := [
@@ -31,8 +32,6 @@ var _painted: SurfaceTool
 var _cells: Dictionary = {} # Vector2i -> SurfaceTool
 var _facade := ShaderMaterial.new()
 var _photos: Dictionary = {} # path -> material
-var _props: StreetProps
-var _main_roads: Array = [] # segments whose frontage gets shops
 
 
 static func load_data() -> Dictionary:
@@ -40,26 +39,7 @@ static func load_data() -> Dictionary:
 	if not parsed is Dictionary:
 		push_error("Could not read %s" % DATA_PATH)
 		return {}
-	parsed["buildings"].append_array(_extra_buildings())
 	return parsed
-
-
-## Footprints missing from OpenStreetMap, packed by tools/build_town.py. Optional.
-static func _extra_buildings() -> Array:
-	var out: Array = []
-	if not FileAccess.file_exists(FOOTPRINTS_PATH):
-		return out
-	var packed: Variant = JSON.parse_string(FileAccess.get_file_as_string(FOOTPRINTS_PATH))
-	for row: Array in packed["rows"]:
-		var points: Array = []
-		var x := 0.0
-		var z := 0.0
-		for i in range(1, row.size(), 2):
-			x += row[i] * 0.5
-			z += row[i + 1] * 0.5
-			points.append([x, z])
-		out.append({"osm": "", "height": row[0] * 0.5, "points": points})
-	return out
 
 
 ## Closest road point at least min_distance from the target, so links never drop
@@ -94,8 +74,6 @@ func _ready() -> void:
 		_tank(_points(water["points"]))
 	_boundary(half)
 	_commit_painted()
-	_props = StreetProps.new(data)
-	add_child(_props)
 	_collision()
 	_place_labels()
 	_apply_time()
@@ -121,7 +99,6 @@ func _apply_time() -> void:
 	_facade.set_shader_parameter("night", time["night"])
 	for material: StandardMaterial3D in _photos.values():
 		material.albedo_color = Color.WHITE.darkened(0.65 * time["night"])
-	_props.set_night(time["night"])
 
 
 ## Unshaded, so a photograph looks as it was taken; dimmed with the time of day.
@@ -139,57 +116,46 @@ func photo_material(path: String) -> StandardMaterial3D:
 
 
 func _buildings() -> void:
-	var sacred := {} # outline id -> name, for structures that must not be invented
+	var sacred := {} # outline id -> true, religious structures never extruded from the map
 	var modelled := {} # outline id -> name, for the temple built from photos
 	for landmark: Dictionary in Landmarks.load_all(data):
 		if landmark.get("model", "") == "awaiting_reference":
-			sacred[landmark["osm"]] = landmark["name"]
+			sacred[landmark["osm"]] = true
 		elif landmark.get("model", "") == "partial_from_photos":
 			modelled[landmark["osm"]] = landmark["name"]
-	for road: Dictionary in data["roads"]:
-		if road["class"] == "primary":
-			var line := _points(road["points"])
-			for s in line.size() - 1:
-				_main_roads.append([line[s], line[s + 1]])
-	var i := 0
+	var verified := _verified()
 	for building: Dictionary in data["buildings"]:
 		var ring := _points(building["points"])
 		if modelled.has(building["osm"]):
 			_use_cell(ring[0])
 			Temple.new(self).temple(ring, modelled[building["osm"]])
-			continue
-		if sacred.has(building["osm"]) or building.get("worship", false):
-			_awaiting_reference(ring, building["height"], sacred.get(building["osm"], "Place of worship"))
-			continue
-		var paint := WALLS[i % WALLS.size()]
-		paint.a = 1.0 if _fronts_main_road(ring[0]) else 0.5
-		_prism(ring, 0.0, building["height"], paint, true)
-		i += 1
+		elif verified.has(building["osm"]) and not sacred.has(building["osm"]) and not building.get("worship", false):
+			_prism(ring, 0.0, verified[building["osm"]], Color(PLAIN, 0.0), true)
+		else:
+			building["flat"] = true # nothing to walk round
+			_outline(ring)
 
 
-func _fronts_main_road(at: Vector2) -> bool:
-	for segment: Array in _main_roads:
-		var a: Vector2 = segment[0]
-		if absf(a.x - at.x) < 400.0 and Geometry2D.get_closest_point_to_segment(at, a, segment[1]).distance_to(at) < 18.0:
-			return true
-	return false
+## Outline id -> height in metres, only for entries that name their source.
+func _verified() -> Dictionary:
+	var out := {}
+	var listed: Variant = JSON.parse_string(FileAccess.get_file_as_string(VERIFIED_PATH))
+	if listed is Dictionary:
+		for entry: Dictionary in listed["buildings"]:
+			if not str(entry.get("source", "")).is_empty():
+				out[entry["osm"]] = float(entry["height"])
+	return out
 
 
-## Temples and other religious structures stay plain blocks until a reference is
-## supplied: no entrances, tiers, pillars or deities (docs/accuracy-rules.md).
-func _awaiting_reference(ring: PackedVector2Array, height: float, title: String) -> void:
-	_prism(ring, 0.0, height, Color(STONE, 0.0), true) # alpha 0: no windows or doors
-	var box := Rect2(ring[0], Vector2.ZERO)
-	for p in ring:
-		box = box.expand(p)
-	var label := Label3D.new()
-	label.text = "%s\nShape awaiting reference" % title
-	label.position = Vector3(box.get_center().x, height + 3.0, box.get_center().y)
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.pixel_size = 0.03
-	label.outline_size = 10
-	label.visibility_range_end = 250.0
-	add_child(label)
+## A mapped but unverified building: a flat line round its footprint.
+func _outline(ring: PackedVector2Array) -> void:
+	_use_cell(ring[0])
+	for i in ring.size():
+		var a := ring[i]
+		var b := ring[(i + 1) % ring.size()]
+		var side := (b - a).normalized().orthogonal() * 0.15
+		_quad(Vector3(a.x - side.x, 0.05, a.y - side.y), Vector3(a.x + side.x, 0.05, a.y + side.y),
+			Vector3(b.x + side.x, 0.05, b.y + side.y), Vector3(b.x - side.x, 0.05, b.y - side.y), Vector3.UP, OUTLINE)
 
 
 func _tank(ring: PackedVector2Array) -> void:
@@ -226,13 +192,6 @@ func _road(line: PackedVector2Array, width: float) -> void:
 		_use_cell(a)
 		_quad(Vector3(a.x - side.x, lift, a.y - side.y), Vector3(a.x + side.x, lift, a.y + side.y),
 			Vector3(b.x + side.x, lift, b.y + side.y), Vector3(b.x - side.x, lift, b.y - side.y), Vector3.UP, ROAD)
-		if width >= 5.5:
-			for edge: float in [-1.0, 1.0]:
-				var outer := side * edge
-				var inner := side * edge * (1.0 - 0.6 / width)
-				_quad(Vector3(line[i].x + inner.x, lift + 0.004, line[i].y + inner.y), Vector3(line[i].x + outer.x, lift + 0.004, line[i].y + outer.y),
-					Vector3(line[i + 1].x + outer.x, lift + 0.004, line[i + 1].y + outer.y), Vector3(line[i + 1].x + inner.x, lift + 0.004, line[i + 1].y + inner.y), Vector3.UP, KERB)
-
 
 ## Extrudes a footprint from base to base + height: walls, flat roof and optional collision.
 func _prism(ring: PackedVector2Array, base: float, height: float, color: Color, solid: bool) -> void:
@@ -276,7 +235,7 @@ func _thick_wall(a: Vector2, b: Vector2, height: float, thickness: float, color:
 func _boundary(half: float) -> void:
 	var corners := [Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)]
 	for i in 4:
-		_thick_wall(corners[i], corners[(i + 1) % 4], 2.0, 1.0, Color(Color("#7a6a55"), 0.0))
+		_barrier(corners[i], corners[(i + 1) % 4])
 
 
 func _signed_area(ring: PackedVector2Array) -> float:

@@ -7,6 +7,7 @@ Photos by Ssriram mt, Wikimedia Commons. Changes: cropped, scaled down, recompre
 | Files | Source (2016) |
 | --- | --- |
 | `arch_*.photo` | https://commons.wikimedia.org/wiki/File:Tiruvallur_temple1.jpg |
+| `tank_pavilion.photo` | https://commons.wikimedia.org/wiki/File:Tiruvallur9.jpg |
 | `east_*.photo` | https://commons.wikimedia.org/wiki/File:Tiruvallur7.jpg |
 
 The `.photo` files are WebP images.

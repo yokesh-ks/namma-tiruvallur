@@ -20,7 +20,7 @@ The photos were looked at while writing shapes in code; none is copied into the 
 - Street arch: the photograph on the front of three pillars and the beam, with plain solid shapes behind and gate panels across the bays. Gates do not block walking.
 - East entrance and tower: the photograph on the front, with plain solid shapes behind.
 - Compound wall on the mapped outline, open at the entrance.
-- Tank: red and white striped wall, red-brown sides, pavilion in plain shapes.
+- Tank: red and white striped wall, red-brown sides, and the pavilion's photograph (Tiruvallur9, Ssriram mt, CC BY-SA 4.0) on one upright face.
 
 This replaces the earlier plain-shape tower and hall. Carvings, figures and lettering now appear exactly as photographed, on the front faces only.
 

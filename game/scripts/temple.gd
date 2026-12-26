@@ -135,7 +135,7 @@ func _slab(face: Callable, left: float, right: float, top: float, bottom: float,
 
 
 ## A flat outline carrying its part of a photograph, visible from the front only.
-func _photo(name: String, area: Rect2, outline: PackedVector2Array, face: Callable, out: float) -> void:
+func _photo(name: String, area: Rect2, outline: PackedVector2Array, face: Callable, out: float, both_sides := false) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var normal: Vector3 = (face.call(area.position.x, area.position.y, 1.0) - face.call(area.position.x, area.position.y, 0.0)).normalized()
@@ -148,7 +148,10 @@ func _photo(name: String, area: Rect2, outline: PackedVector2Array, face: Callab
 			corners.append(face.call(p.x, p.y, out))
 			uv.append((p - area.position) / area.size)
 		_town._tri(st, corners[0], corners[1], corners[2], normal, uv)
-	st.set_material(_town.photo_material(PHOTOS % name))
+	var material := _town.photo_material(PHOTOS % name)
+	if both_sides:
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	st.set_material(material)
 	_town._instance(st.commit())
 
 
@@ -197,17 +200,17 @@ func _striped_wall(ring: PackedVector2Array) -> void:
 			_town._prism(PackedVector2Array([from - side, to - side, to + side, from + side]), 0.0, 1.5, Color(colour, 0.0), false)
 
 
-## The pavilion standing in the water. Its pillars cannot be counted in the open photos, so the
-## pillared storey is one plain block.
+## The pavilion standing in the water: its photograph on a single upright face, so its pillars
+## are as photographed. Pixel positions are on the photo scaled to 500 wide.
 func _pavilion(at: Vector2) -> void:
-	_box(at, Vector2(12.0, 12.0), 0.0, 0.5, GRANITE, false)
-	_box(at, Vector2(10.0, 10.0), 0.5, 0.9, GRANITE, false)
-	_box(at, Vector2(7.6, 7.6), 1.4, 4.2, GRANITE, false)
-	_box(at, Vector2(9.6, 9.6), 5.6, 0.5, CORNICE, false)
-	_box(at, Vector2(7.2, 7.2), 6.1, 1.8, CORNICE, false)
-	_box(at, Vector2(5.0, 5.0), 7.9, 1.7, CORNICE, false)
-	_box(at, Vector2(2.6, 2.6), 9.6, 1.1, CORNICE, false)
-	_box(at, Vector2(0.6, 0.6), 10.7, 1.2, Color("#c9a13b"), false)
+	var face := func(u: float, v: float, out: float) -> Vector3:
+		return Vector3(at.x + (u - 246.0) / 5.5, (182.0 - v) / 5.5, at.y + out)
+	var outline := PackedVector2Array()
+	for p: Array in [[210, 182], [211, 174], [221, 170], [222, 150], [219, 147], [226, 140], [227, 128],
+			[233, 118], [238, 112], [242, 101], [245, 89], [249, 89], [251, 101], [255, 112], [261, 118],
+			[266, 128], [267, 140], [274, 147], [271, 150], [271, 170], [280, 178], [281, 182]]:
+		outline.append(Vector2(p[0], p[1]))
+	_photo("tank_pavilion", Rect2(205, 85, 82, 98), outline, face, 0.0, true)
 
 
 func _centre(ring: PackedVector2Array) -> Vector2:

@@ -1,0 +1,4 @@
+{
+  "note": "Buildings that may stand in 3D. Add {\"osm\": \"way/123\", \"height\": 7.0, \"source\": \"who measured or photographed it, and when\"}. Without a source it stays a flat outline.",
+  "buildings": []
+}

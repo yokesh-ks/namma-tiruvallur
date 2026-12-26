@@ -12,5 +12,16 @@ It applies to every temple and religious structure, of any faith.
 - Where a reference does not show something, leave it out and record the gap. Do not fill it in.
 - Before publishing a model, check it against the reference element by element, including counts, and record who checked it.
 
+## Verified only
+
+The owner's second rule:
+
+> No artifical buildings or trees. It should be only vertifed only
+
+- Nothing generated or guessed stands in the 3D view: no trees, lamps, invented fronts or satellite-detected buildings.
+- A mapped OpenStreetMap building is a flat outline on the ground, meaning "mapped, not verified".
+- To raise one, add it to `game/data/verified.json` with its height and a source. It appears as a plain block.
+- Religious structures are never raised this way.
+
 ## Current state
-The Veeraraghava temple and its tank are partly modelled from openly licensed photographs. What is modelled, what is left out and which photos are still needed is in [temple-reference.md](temple-reference.md). The model has not been checked by the owner, so it must not be published as accurate. Every other religious structure is a plain block.
+The temple, its arch and the tank pavilion use openly licensed photographs; see [temple-reference.md](temple-reference.md). Their sizes, depths and positions, the compound wall height, the tank wall and sides, and all road widths are still estimates, and the owner has not checked any of it.

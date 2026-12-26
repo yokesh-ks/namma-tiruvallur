@@ -16,7 +16,7 @@ func _initialize() -> void:
 	var town: Dictionary = load("res://scripts/town.gd").load_data()
 	_expect(town.get("roads", []).size() > 0 and town.get("buildings", []).size() > 0, "town has roads and buildings")
 	_expect(str(town.get("attribution", "")).contains("OpenStreetMap"), "map data is credited")
-	_expect(town.get("buildings", []).size() > 1000, "extra footprints load")
+	_expect(town.get("buildings", []).all(func(b: Dictionary) -> bool: return not str(b["osm"]).is_empty()), "no satellite-detected buildings load")
 	var marks: Array = load("res://scripts/landmarks.gd").load_all(town)
 	var listed: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/landmarks.json"))["landmarks"]
 	_expect(marks.size() == listed.size(), "every landmark has a mapped outline")
