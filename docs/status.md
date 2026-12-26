@@ -29,7 +29,7 @@ Download: about 9.7 MB gzipped, of a 10 MB budget.
 | Analytics, optional backend | Deferred; none is included |
 | Parked vehicles, signage text, area expansion | Not started. Trees and lamps are decorative and generated in code |
 
-Tap-to-walk still goes in a straight line and stops at walls.
+Tap-to-walk routes around buildings and water; trees and lamp posts are not obstacles.
 
 ## Open questions
 PRD section 15 is still open.

@@ -6,6 +6,7 @@ const HEIGHT := 1.72 # PRD FR-8
 const WALK_SPEED := 2.8
 const RUN_SPEED := 6.0
 const DRAG_THRESHOLD := 10.0
+const ACCELERATION := 18.0 # metres per second, per second
 
 var ui: UILayer
 var sound: Soundscape
@@ -16,7 +17,8 @@ var _pivot: Node3D
 var _arm: SpringArm3D
 var _camera: Camera3D
 var _body: Figure
-var _target: Variant = null # Vector3 while walking to a clicked point
+var finder: PathFinder
+var _route := PackedVector2Array() # waypoints while walking to a tapped point
 var _stuck_time := 0.0
 var _press: Dictionary = {} # pointer id -> {"start": Vector2, "dragged": bool}
 
@@ -51,7 +53,7 @@ func _ready() -> void:
 func respawn(pos: Vector3, yaw := 0.0) -> void:
 	global_position = pos
 	velocity = Vector3.ZERO
-	_target = null
+	_route.clear()
 	_yaw = yaw
 	_body.rotation.y = yaw
 	_pitch = -0.3
@@ -67,20 +69,19 @@ func _physics_process(delta: float) -> void:
 
 	var direction := Vector3.ZERO
 	if input != Vector2.ZERO:
-		_target = null
+		_route.clear()
 		direction = Basis(Vector3.UP, _yaw) * Vector3(input.x, 0, input.y).limit_length(1.0)
-	elif _target != null:
-		var offset: Vector3 = _target - global_position
-		offset.y = 0
-		if offset.length() < 0.2:
-			_target = null
-		else:
-			direction = offset.normalized()
+	elif not _route.is_empty():
+		var offset := _route[0] - Vector2(global_position.x, global_position.z)
+		if offset.length() < 0.35:
+			_route.remove_at(0)
+		if offset.length() > 0.05:
+			direction = Vector3(offset.x, 0, offset.y).normalized()
 
 	var speed := RUN_SPEED if running else WALK_SPEED
-	velocity.x = direction.x * speed
-	velocity.z = direction.z * speed
-	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
+	var wanted := Vector2(direction.x, direction.z) * speed
+	var flat := Vector2(velocity.x, velocity.z).move_toward(wanted, ACCELERATION * delta)
+	velocity = Vector3(flat.x, 0.0 if is_on_floor() else velocity.y - 9.8 * delta, flat.y)
 	var before := global_position
 	move_and_slide()
 	var moved := Vector2(global_position.x - before.x, global_position.z - before.z).length()
@@ -89,11 +90,15 @@ func _physics_process(delta: float) -> void:
 		sound.walked(moved)
 
 	if direction != Vector3.ZERO:
-		_body.rotation.y = lerp_angle(_body.rotation.y, atan2(-direction.x, -direction.z), 12.0 * delta)
-	if _target != null: # give up when a wall is in the way; there is no pathfinding yet
-		_stuck_time = _stuck_time + delta if before.distance_to(global_position) < speed * delta * 0.25 else 0.0
-		if _stuck_time > 0.5:
-			_target = null
+		var heading := atan2(-direction.x, -direction.z)
+		_body.rotation.y = lerp_angle(_body.rotation.y, heading, 12.0 * delta)
+		if not _route.is_empty() and _press.is_empty(): # ease the camera round behind
+			_yaw = lerp_angle(_yaw, heading, 1.2 * delta)
+			_apply_camera()
+	if not _route.is_empty(): # give up if something unmapped is in the way
+		_stuck_time = _stuck_time + delta if moved < speed * delta * 0.25 else 0.0
+		if _stuck_time > 0.8:
+			_route.clear()
 
 
 func _keyboard_vector() -> Vector2:
@@ -156,8 +161,9 @@ func _walk_to(screen_pos: Vector2) -> void:
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit and (hit["normal"] as Vector3).y > 0.7:
-		_target = hit["position"]
+	if hit and finder:
+		var point: Vector3 = hit["position"]
+		_route = finder.route(Vector2(global_position.x, global_position.z), Vector2(point.x, point.z))
 		_stuck_time = 0.0
 
 

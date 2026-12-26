@@ -29,6 +29,7 @@ func _ready() -> void:
 	ui = preload("res://scenes/UILayer.tscn").instantiate()
 	add_child(ui)
 	player.ui = ui
+	player.finder = PathFinder.new(town.data)
 	var sound := Soundscape.new()
 	add_child(sound)
 	player.sound = sound

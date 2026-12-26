@@ -21,6 +21,9 @@ func _initialize() -> void:
 	var listed: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/landmarks.json"))["landmarks"]
 	_expect(marks.size() == listed.size(), "every landmark has a mapped outline")
 	_expect(marks.all(func(m: Dictionary) -> bool: return not m["sources"].is_empty() and not m["history"].is_empty()), "every landmark has a history note and sources")
+	var square := {"buildings": [{"points": [[-5, -5], [5, -5], [5, 5], [-5, 5]]}], "water": []}
+	var route: PackedVector2Array = load("res://scripts/path_finder.gd").new(square).route(Vector2(-12, 0), Vector2(12, 0))
+	_expect(route.size() > 1 and route[-1] == Vector2(12, 0), "tap-to-walk goes round a building")
 	quit(1 if _failures else 0)
 
 
