@@ -20,7 +20,7 @@ Download: about 9.7 MB gzipped, of a 10 MB budget.
 | Photoreal (T3) landmarks, photos, textures, signage | Permissioned video or your own photos. Shapes and colours are placeholders; religious structures stay plain blocks ([accuracy rules](accuracy-rules.md)) |
 | Verified history | A local historian. Sources so far are Wikipedia and OpenStreetMap |
 | Ratings and review signals | Google Places API key with billing |
-| Buildings missing from the map | More OpenStreetMap mapping, or an open building-footprint dataset |
+| Real building heights and looks | Photos or survey data; heights are assumed where the map has none |
 | Public site | Choice of host and domain; nothing has been deployed |
 | Frame rate and load time on a phone | The Android test device |
 | Tamil in the 3D view | A Tamil font, which may exceed the download budget (Tamil appears in the directory) |

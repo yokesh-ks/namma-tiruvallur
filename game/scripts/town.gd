@@ -4,6 +4,8 @@ extends Node3D
 ## Heights come from the map where it has them. Colours are invented placeholders.
 
 const DATA_PATH := "res://data/town.json"
+const FOOTPRINTS_PATH := "res://data/footprints.json"
+const CELL := 160.0 # metres; meshes are split into cells so unseen ones are skipped
 const GROUND := Color("#b59a78")
 const ROAD := Color("#4b4846")
 const WATER := Color("#3f6b66")
@@ -24,6 +26,7 @@ var _sky: ProceduralSkyMaterial
 var _environment: Environment
 var _solid := PackedVector3Array() # wall triangles for one shared collision shape
 var _painted: SurfaceTool
+var _cells: Dictionary = {} # Vector2i -> SurfaceTool
 
 
 static func load_data() -> Dictionary:
@@ -31,7 +34,26 @@ static func load_data() -> Dictionary:
 	if not parsed is Dictionary:
 		push_error("Could not read %s" % DATA_PATH)
 		return {}
+	parsed["buildings"].append_array(_extra_buildings())
 	return parsed
+
+
+## Footprints missing from OpenStreetMap, packed by tools/build_town.py. Optional.
+static func _extra_buildings() -> Array:
+	var out: Array = []
+	if not FileAccess.file_exists(FOOTPRINTS_PATH):
+		return out
+	var packed: Variant = JSON.parse_string(FileAccess.get_file_as_string(FOOTPRINTS_PATH))
+	for row: Array in packed["rows"]:
+		var points: Array = []
+		var x := 0.0
+		var z := 0.0
+		for i in range(1, row.size(), 2):
+			x += row[i] * 0.5
+			z += row[i + 1] * 0.5
+			points.append([x, z])
+		out.append({"osm": "", "height": row[0] * 0.5, "points": points})
+	return out
 
 
 ## Closest road point at least min_distance from the target, so links never drop
@@ -59,8 +81,6 @@ func _ready() -> void:
 	var half: float = data["half_size"]
 	_light_and_sky()
 	_ground(half)
-	_painted = SurfaceTool.new()
-	_painted.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for road: Dictionary in data["roads"]:
 		_road(_points(road["points"]), road["width"])
 	_buildings()
@@ -151,12 +171,14 @@ func _road(line: PackedVector2Array, width: float) -> void:
 		var side := along.orthogonal() * width / 2
 		var a := line[i] - along * width / 4
 		var b := line[i + 1] + along * width / 4
+		_use_cell(a)
 		_quad(Vector3(a.x - side.x, lift, a.y - side.y), Vector3(a.x + side.x, lift, a.y + side.y),
 			Vector3(b.x + side.x, lift, b.y + side.y), Vector3(b.x - side.x, lift, b.y - side.y), Vector3.UP, ROAD)
 
 
 ## Extrudes a footprint from base to base + height: walls, flat roof and optional collision.
 func _prism(ring: PackedVector2Array, base: float, height: float, color: Color, solid: bool) -> void:
+	_use_cell(ring[0])
 	var winding := 1.0 if _signed_area(ring) > 0 else -1.0
 	var top := base + height
 	for i in ring.size():
@@ -216,13 +238,25 @@ func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, normal: Vector3) 
 	st.add_vertex(b if flip else c)
 
 
+## Points _painted at the mesh for the cell holding this position.
+func _use_cell(at: Vector2) -> void:
+	var key := Vector2i((at / CELL).floor())
+	if not _cells.has(key):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_cells[key] = st
+	_painted = _cells[key]
+
+
 func _commit_painted() -> void:
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
 	material.roughness = 0.9
-	_painted.set_material(material)
-	_instance(_painted.commit())
+	for st: SurfaceTool in _cells.values():
+		st.set_material(material)
+		_instance(st.commit())
+	_cells.clear()
 
 
 func _collision() -> void:
@@ -268,8 +302,9 @@ func _place_labels() -> void:
 		var at := Vector2(place["x"], place["z"])
 		var height := 3.2
 		for building: Dictionary in data["buildings"]:
-			if Geometry2D.is_point_in_polygon(at, _points(building["points"])):
-				height = building["height"] + 0.8
+			var first: Array = building["points"][0]
+			if absf(first[0] - at.x) < 150.0 and absf(first[1] - at.y) < 150.0 and Geometry2D.is_point_in_polygon(at, _points(building["points"])):
+				height = maxf(height, building["height"] + 0.8)
 		var label := Label3D.new()
 		label.text = place["name"]
 		label.position = Vector3(at.x, height, at.y)

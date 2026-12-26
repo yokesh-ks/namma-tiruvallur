@@ -21,7 +21,7 @@ python3 -m http.server -d build/web 8060   # open http://localhost:8060/?stats
 ```
 
 ## Refresh the map
-The area is set in `research/town.config.json`. Run the query from `python3 tools/build_town.py --query`, save the result as `reference_only/osm.json`, then `python3 tools/build_town.py`. Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+The area is set in `research/town.config.json`. Run the query from `python3 tools/build_town.py --query`, save the result as `reference_only/osm.json`, then `python3 tools/build_town.py`. To fill in unmapped buildings, first save Overture footprints as `reference_only/overture_buildings.geojson` (`pip install overturemaps`, then `overturemaps download --bbox=west,south,east,north -f geojson -t building`). Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
 
 ## Check it
 ```sh

@@ -102,6 +102,78 @@ def build(elements):
     return town
 
 
+def simplify(ring, tolerance=0.7):
+    """Drop corners that barely change the outline, to keep the download small."""
+    ring = list(ring)
+    while len(ring) > 4:
+        def offset(i):
+            a, p, c = ring[i - 1], ring[i], ring[(i + 1) % len(ring)]
+            length = math.dist(a, c) or 1e-9
+            return abs((c[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (c[1] - a[1])) / length
+        flattest = min(range(len(ring)), key=offset)
+        if offset(flattest) > tolerance:
+            break
+        del ring[flattest]
+    return ring
+
+
+def contains(ring, p):
+    hit = False
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        if (a[1] > p[1]) != (b[1] > p[1]) and p[0] < a[0] + (p[1] - a[1]) / (b[1] - a[1]) * (b[0] - a[0]):
+            hit = not hit
+    return hit
+
+
+def crosses_road(ring, segments):
+    """True if a road centre line runs through or into the outline."""
+    def turn(a, b, c):
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    low_x, high_x = min(p[0] for p in ring), max(p[0] for p in ring)
+    low_z, high_z = min(p[1] for p in ring), max(p[1] for p in ring)
+    for a, b in segments:
+        if max(a[0], b[0]) < low_x or min(a[0], b[0]) > high_x or max(a[1], b[1]) < low_z or min(a[1], b[1]) > high_z:
+            continue
+        if contains(ring, a) or contains(ring, b):
+            return True
+        if any(turn(a, b, c) * turn(a, b, d) < 0 and turn(c, d, a) * turn(c, d, b) < 0
+               for c, d in zip(ring, ring[1:] + ring[:1])):
+            return True
+    return False
+
+
+def footprints(source, town):
+    """Buildings that OpenStreetMap lacks, from an Overture GeoJSON download.
+
+    Each row is [height, x0, z0, dx1, dz1, ...] in half metres. Heights are not in the
+    source: they are assumed, one or two storeys, and fixed per building.
+    """
+    segments = [s for road in town["roads"] for s in zip(road["points"], road["points"][1:])]
+    keep_out = [w["points"] for w in town["water"]] + [b["points"] for b in town["buildings"]]
+    rows = []
+    for feature in json.loads(source.read_text())["features"]:
+        properties = feature["properties"]
+        if properties["sources"][0]["dataset"] == "OpenStreetMap" or feature["geometry"]["type"] != "Polygon":
+            continue
+        ring = [project(lat, lon) for lon, lat in feature["geometry"]["coordinates"][0][:-1]]
+        if len(ring) < 3 or not all(inside(p) for p in ring):
+            continue
+        ring = simplify(ring)
+        centre = [sum(p[i] for p in ring) / len(ring) for i in (0, 1)]
+        area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1]))) / 2
+        if area < 12 or any(contains(shape, centre) for shape in keep_out) or crosses_road(ring, segments):
+            continue
+        seed = int(abs(centre[0] * 7 + centre[1] * 13))
+        height = 6.5 if area > 60 and seed % 5 < 2 else 3.5
+        row, last = [round(height * 2)], (0, 0)
+        for p in ring:
+            point = (round(p[0] * 2), round(p[1] * 2))
+            row += [point[0] - last[0], point[1] - last[1]]
+            last = point
+        rows.append(row)
+    return sorted(rows)
+
+
 def nearest_on_road(roads, target):
     best = None
     for road in roads:
@@ -139,6 +211,13 @@ def main():
     out = ROOT / "game/data/town.json"
     out.write_text(json.dumps(head | town, ensure_ascii=False, separators=(",", ":")) + "\n")
     print({k: len(v) for k, v in town.items()}, "start", start, out.stat().st_size, "bytes")
+    extra = ROOT / "reference_only/overture_buildings.geojson"
+    if extra.exists():
+        rows = footprints(extra, town)
+        out = ROOT / "game/data/footprints.json"
+        out.write_text(json.dumps({"attribution": "Google Open Buildings (CC BY 4.0) via Overture Maps (ODbL)",
+                                   "rows": rows}, separators=(",", ":")) + "\n")
+        print(len(rows), "extra buildings,", out.stat().st_size, "bytes")
 
 
 if __name__ == "__main__":

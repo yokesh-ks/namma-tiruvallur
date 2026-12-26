@@ -13,6 +13,8 @@ The code has no town built in. Replace the data.
    python3 tools/build_town.py
    ```
 
+   For buildings OpenStreetMap lacks, see the README on Overture footprints.
+
 4. Write `game/data/landmarks.json` (`schemas/landmark.schema.json`). `osm` is the `way/…` id of a building or water body found in `town.json`. Only write history you have read in a source, and cite it. Give every temple or religious structure `"model": "awaiting_reference"` until you have a reference for it: see [accuracy rules](accuracy-rules.md).
 5. Write `game/data/people.json` (`schemas/person.schema.json`). Start with a clearly labelled sample. Add a real person only with recorded consent: see [consent form](consent-form.md) and [removal process](removal-process.md).
 6. Change the name in `game/project.godot` and the text in `docs/privacy-notice.md`.
