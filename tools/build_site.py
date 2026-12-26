@@ -72,6 +72,31 @@ def page(title, body, extra_head=""):
             f'<title>{escape(title)}</title><style>{STYLE}</style>{extra_head}</head><body>{body}</body></html>\n')
 
 
+def source_list(sources):
+    return "".join(f'<li><a href="{escape(s["url"])}">{escape(s["title"])}</a> ({escape(s["licence"])}, read {escape(s["accessed"])})</li>'
+                   for s in sources)
+
+
+def landmark_item(mark):
+    tamil = f' · <span lang="ta">{escape(mark["name_ta"])}</span>' if mark.get("name_ta") else ""
+    return (f'<li data-kind="landmark" id="{escape(mark["id"])}"><h3><a href="landmark-{escape(mark["id"])}.html">'
+            f'{escape(mark["name"])}</a>{tamil}</h3><p>{escape(mark["description"])}</p>'
+            f'{see_in_3d(mark["id"], mark["name"])}</li>')
+
+
+def landmark_page(mark, title):
+    tamil = f'<p lang="ta">{escape(mark["name_ta"])}</p>' if mark.get("name_ta") else ""
+    check = "" if mark["verified"] else '<p class="badge">UNVERIFIED: not yet checked by a local historian</p>'
+    photos = "".join(f'<li>{escape(p["attribution"])}, {escape(p["licence"])}</li>' for p in mark["photos"])
+    notes = f'<h2>Notes</h2><p>{escape(mark["notes"])}</p>' if mark.get("notes") else ""
+    body = (f'<p><a href="index.html">Back to the {escape(title)}</a></p><main><h1>{escape(mark["name"])}</h1>{tamil}{check}'
+            f'<p>{escape(mark["description"])}</p><h2>History</h2><p>{escape(mark["history"])}</p>{notes}'
+            f'<h2>Sources</h2><ul>{source_list(mark["sources"])}</ul><h2>Photos</h2>'
+            + (f"<ul>{photos}</ul>" if photos else "<p>No photos yet.</p>")
+            + f'{see_in_3d(mark["id"], mark["name"])}</main>')
+    return page(f'{mark["name"]} · {title}', body)
+
+
 def section(title, items, empty):
     listing = f'<ul>{"".join(items)}</ul>' if items else f"<p>{escape(empty)}</p>"
     return f"<h2>{escape(title)}</h2>{listing}"
@@ -82,6 +107,7 @@ def build():
     people = [p for p in json.loads((DATA / "people.json").read_text())["people"] if publishable(p)]
     places = sorted(town["places"], key=lambda p: p["name"].lower())
     title = f'{town["title"]} directory'
+    landmarks = json.loads((DATA / "landmarks.json").read_text())["landmarks"]
     body = (
         '<a class="skip" href="#main">Skip to the list</a>'
         f'<header><h1>{escape(title)}</h1><p>Everything in the 3D town, without 3D.</p>'
@@ -90,10 +116,11 @@ def build():
         '<form id="search" role="search" onsubmit="return false" hidden>'
         '<label for="q">Search</label> <input id="q" type="search"> '
         '<label for="kind">Show</label> <select id="kind"><option value="">Everything</option>'
-        '<option value="person">People</option><option value="place">Places</option></select> '
+        '<option value="person">People</option><option value="landmark">Landmarks</option><option value="place">Places</option></select> '
         '<span id="count" role="status"></span></form>'
         '<main id="main">'
         + section("People", [person_item(p) for p in people], "No profiles yet.")
+        + section("Landmarks", [landmark_item(m) for m in landmarks], "No landmarks yet.")
         + section("Places", [place_item(p) for p in places], "No places yet.")
         + '</main><footer><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, '
         f'ODbL 1.0. Extracted {escape(town["extracted"][:10])}.</p></footer>'
@@ -101,10 +128,12 @@ def build():
     )
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(page(title, body))
+    for mark in landmarks:
+        (OUT / f'landmark-{mark["id"]}.html').write_text(landmark_page(mark, title))
     size = sum(f.stat().st_size for f in OUT.rglob("*.html"))
     if size > 200_000:  # PRD section 11.5
         raise SystemExit(f"directory is {size} bytes, over the 200 KB budget")
-    print(f"directory: {len(people)} people, {len(places)} places, {size} bytes")
+    print(f"directory: {len(people)} people, {len(landmarks)} landmarks, {len(places)} places, {size} bytes")
 
 
 if __name__ == "__main__":

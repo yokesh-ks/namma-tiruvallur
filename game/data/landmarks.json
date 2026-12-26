@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "landmarks": [
+    {
+      "id": "veeraraghava-temple",
+      "name": "Veeraraghava Swamy Temple",
+      "name_ta": "வீரராகவ ஸ்வாமி கோவில்",
+      "osm": "way/910297560",
+      "view": "start",
+      "description": "Temple to Vishnu as Veeraraghava Perumal, with a gateway tower inside a granite wall. The 3D shape here is a placeholder.",
+      "history": "It is counted among the 108 Divya Desams praised in the Alvar saints' Tamil hymns of the 6th to 9th centuries. It is believed to have been begun by the Pallavas in the late 8th century, with later additions including by the Thanjavur Nayaks, and it has three inscriptions from the Chola period. The Ahobila Matha administers it.",
+      "notes": "Sources differ on whether the gateway tower has five or seven tiers. The model shows five.",
+      "verified": false,
+      "sources": [
+        { "title": "Wikipedia: Veeraraghava Swamy Temple", "url": "https://en.wikipedia.org/wiki/Veeraraghava_Swamy_Temple", "licence": "CC BY-SA 4.0", "accessed": "2026-12-26" }
+      ],
+      "photos": []
+    },
+    {
+      "id": "temple-tank",
+      "name": "Temple tank",
+      "name_ta": "",
+      "osm": "way/174970717",
+      "view_distance": 110,
+      "description": "The large water body beside the temple, shown as a flat surface with a stone edge.",
+      "history": "The temple's tank is called Hritayathabhanasini Pushkarni. No sourced history of the tank itself has been collected yet.",
+      "notes": "OpenStreetMap maps this as an unnamed reservoir. Treating it as the temple tank is our inference; the cited article places the tank west of the temple, and this shape lies to the south-west.",
+      "verified": false,
+      "sources": [
+        { "title": "Wikipedia: Veeraraghava Swamy Temple", "url": "https://en.wikipedia.org/wiki/Veeraraghava_Swamy_Temple", "licence": "CC BY-SA 4.0", "accessed": "2026-12-26" },
+        { "title": "OpenStreetMap way 174970717", "url": "https://www.openstreetmap.org/way/174970717", "licence": "ODbL 1.0", "accessed": "2026-12-26" }
+      ],
+      "photos": []
+    },
+    {
+      "id": "bus-depot",
+      "name": "Thiruvallur Bus Depot",
+      "name_ta": "",
+      "osm": "way/249935347",
+      "view_distance": 28,
+      "description": "The town's bus depot, a transit landmark.",
+      "history": "No sourced history yet.",
+      "notes": "",
+      "verified": false,
+      "sources": [
+        { "title": "OpenStreetMap way 249935347", "url": "https://www.openstreetmap.org/way/249935347", "licence": "ODbL 1.0", "accessed": "2026-12-26" }
+      ],
+      "photos": []
+    }
+  ]
+}

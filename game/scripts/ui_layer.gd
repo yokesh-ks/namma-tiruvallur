@@ -9,6 +9,8 @@ var joystick: Joystick
 var _prompt: Button
 var _card: PanelContainer
 var _card_text: Label
+var _card_link: Button
+var _card_page := ""
 var _met: Label
 var _stats: Label
 var _stats_clock := 0.0
@@ -74,9 +76,19 @@ func _ready() -> void:
 	_card.add_child(margin)
 	var column := VBoxContainer.new()
 	margin.add_child(column)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(400, 280)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
 	_card_text = _text("")
 	_card_text.custom_minimum_size.x = 380
-	column.add_child(_card_text)
+	scroll.add_child(_card_text)
+	_card_link = Button.new()
+	_card_link.text = "Open full page"
+	_card_link.focus_mode = Control.FOCUS_NONE
+	_card_link.custom_minimum_size.y = 44
+	_card_link.pressed.connect(func() -> void: OS.shell_open(str(JavaScriptBridge.eval("new URL('%s', location.href).href" % _card_page))))
+	column.add_child(_card_link)
 	var close := Button.new()
 	close.text = "Close"
 	close.focus_mode = Control.FOCUS_NONE
@@ -85,18 +97,32 @@ func _ready() -> void:
 	column.add_child(close)
 
 
-func set_nearby(person: Dictionary) -> void:
-	_prompt.visible = not person.is_empty()
-	if person.is_empty():
-		close_card()
-	else:
-		var verb := "Tap" if DisplayServer.is_touchscreen_available() else "Press E"
-		_prompt.text = "%s to meet %s" % [verb, person["name"]]
+## Shows the action button, or hides it and any open card when nothing is in reach.
+func set_prompt(action: String) -> void:
+	_prompt.visible = not action.is_empty()
+	close_card()
+	var verb := "Tap" if DisplayServer.is_touchscreen_available() else "Press E"
+	_prompt.text = "%s to %s" % [verb, action]
 
 
 func show_card(person: Dictionary) -> void:
 	var badge := "SAMPLE PROFILE, not a real person" if person["status"] == "sample" else "Verified, published with consent"
-	_card_text.text = "%s\n%s · %s\n[ %s ]\n\n%s" % [person["name"], person["role"], person.get("affiliation", ""), badge, person["bio"]]
+	_open_card("%s\n%s · %s\n[ %s ]\n\n%s" % [person["name"], person["role"], person.get("affiliation", ""), badge, person["bio"]], "")
+
+
+func show_landmark(landmark: Dictionary) -> void:
+	var sources := PackedStringArray()
+	for source: Dictionary in landmark["sources"]:
+		sources.append("%s (%s)" % [source["title"], source["licence"]])
+	var check := "" if landmark["verified"] else "[ UNVERIFIED: not yet checked by a local historian ]\n\n"
+	_open_card("%s\n\n%s%s\n\n%s\n\n%s\n\nSources: %s" % [landmark["name"], check, landmark["description"],
+		landmark["history"], landmark.get("notes", ""), "; ".join(sources)], "directory/landmark-%s.html" % landmark["id"])
+
+
+func _open_card(body: String, page: String) -> void:
+	_card_text.text = body
+	_card_page = page
+	_card_link.visible = not page.is_empty() and OS.has_feature("web")
 	_card.visible = true
 
 
