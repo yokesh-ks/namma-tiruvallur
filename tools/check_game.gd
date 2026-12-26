@@ -12,13 +12,13 @@ func _initialize() -> void:
 	_expect(not layer.is_publishable(base.merged({"status": "verified"})), "verified without consent is hidden")
 	_expect(layer.is_publishable(base.merged({"status": "verified", "consent": consent})), "verified with consent is shown")
 	_expect(not layer.is_publishable(base.merged({"status": "archived", "consent": consent})), "archived is hidden")
-	_expect(layer.load_people("res://data/people.json").size() == 1, "one profile loads")
+	_expect(layer.load_people("res://data/people.json").size() > 0, "at least one profile loads")
 	var town: Dictionary = load("res://scripts/town.gd").load_data()
 	_expect(town.get("roads", []).size() > 0 and town.get("buildings", []).size() > 0, "town has roads and buildings")
 	_expect(str(town.get("attribution", "")).contains("OpenStreetMap"), "map data is credited")
-	_expect(town.get("buildings", []).any(func(b: Dictionary) -> bool: return b["osm"] == "way/910297560"), "temple footprint is present")
 	var marks: Array = load("res://scripts/landmarks.gd").load_all(town)
-	_expect(marks.size() == 3, "every landmark has a mapped outline")
+	var listed: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/landmarks.json"))["landmarks"]
+	_expect(marks.size() == listed.size(), "every landmark has a mapped outline")
 	_expect(marks.all(func(m: Dictionary) -> bool: return not m["sources"].is_empty() and not m["history"].is_empty()), "every landmark has a history note and sources")
 	quit(1 if _failures else 0)
 

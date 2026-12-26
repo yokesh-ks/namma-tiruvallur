@@ -3,6 +3,8 @@
 A browser-based, walkable 3D Tiruvallur with consented local profiles. Streets and building footprints come from OpenStreetMap; colours and landmark massing are placeholders, and the only profile is a sample.
 
 - [Product requirements](docs/PRD.md)
+- [What is built and what is left](docs/status.md)
+- [Use it for another town](docs/fork-guide.md)
 - [Reference links](docs/reference-links.md)
 - [Phase 0 status, baseline and open questions](docs/phase-0.md)
 
@@ -18,7 +20,7 @@ python3 -m http.server -d build/web 8060   # open http://localhost:8060/?stats
 ```
 
 ## Refresh the map
-The area is set in `research/town.config.json`. Run `research/overpass/core.overpassql` (keep its coordinates in step), save the result as `reference_only/osm.json`, then `python3 tools/build_town.py`. Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+The area is set in `research/town.config.json`. Run the query from `python3 tools/build_town.py --query`, save the result as `reference_only/osm.json`, then `python3 tools/build_town.py`. Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
 
 ## Check it
 ```sh
@@ -27,7 +29,7 @@ godot --headless --path game -s ../tools/check_game.gd
 ```
 
 ## Controls
-WASD or arrows walk, Shift runs, drag looks, wheel zooms, click or tap the ground to walk there, E meets, R returns to start, F3 shows stats. Touch screens get a joystick.
+WASD or arrows walk, Shift runs, drag looks, wheel zooms, click or tap the ground to walk there, E meets or reads about a landmark, R returns to start, F3 shows stats. Touch screens get a joystick.
 
 ## Layout
 | Path | Contents |

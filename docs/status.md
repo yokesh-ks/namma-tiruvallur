@@ -1,0 +1,35 @@
+# Status (26 December 2026)
+
+Earlier baseline and fact-check: [phase-0.md](phase-0.md).
+
+## Built
+| PRD phase | Done |
+|---|---|
+| 1 Research | Map data and candidate place list (`game/data/town.json`); partial dossiers for three landmarks |
+| 2 MVP | Real streets and footprints, three landmarks with cards and pages, directory with search and deep links, WebGL fallback, touch controls, Met list |
+| 3 Enrichment | Walk, idle and wave motion; afternoon, evening and night; generated ambience and footsteps with a toggle |
+| 4 Template | Town config and landmark schemas, [fork guide](fork-guide.md) |
+
+Download: about 9.7 MB gzipped, of a 10 MB budget.
+
+## Not done, and why
+| Item | Needs |
+|---|---|
+| Confirmed MVP boundary and hero landmarks | Your decision. Today: a draft 800 m around the temple |
+| 8–15 real profiles | A consent owner, then participants. Only one labelled sample exists |
+| Photoreal (T3) landmarks, photos, textures, signage | Permissioned video or your own photos. All shapes and colours are placeholders |
+| Verified history | A local historian. Sources so far are Wikipedia and OpenStreetMap |
+| Ratings and review signals | Google Places API key with billing |
+| Buildings missing from the map | More OpenStreetMap mapping, or an open building-footprint dataset |
+| Public site | Choice of host and domain; nothing has been deployed |
+| Frame rate and load time on a phone | The Android test device |
+| Tamil in the 3D view | A Tamil font, which may exceed the download budget (Tamil appears in the directory) |
+| Smaller engine build | A custom export template; only about 0.3 MB of budget is left |
+| Privacy notice, consent form, removal process | Drafts only: review and a named contact |
+| Analytics, optional backend | Deferred; none is included |
+| Trees, street furniture, area expansion | Not started |
+
+Tap-to-walk still goes in a straight line and stops at walls.
+
+## Open questions
+PRD section 15 is still open.

@@ -4,7 +4,6 @@ extends Node3D
 ## Heights come from the map where it has them. Colours are invented placeholders.
 
 const DATA_PATH := "res://data/town.json"
-const TEMPLE := "way/910297560"
 const GROUND := Color("#b59a78")
 const ROAD := Color("#4b4846")
 const WATER := Color("#3f6b66")
@@ -94,10 +93,14 @@ func _apply_time() -> void:
 
 
 func _buildings() -> void:
+	var gateways := {} # outlines drawn as a temple compound instead of a block
+	for landmark: Dictionary in Landmarks.load_all(data):
+		if landmark.get("model", "") == "gopuram":
+			gateways[landmark["osm"]] = true
 	var i := 0
 	for building: Dictionary in data["buildings"]:
 		var ring := _points(building["points"])
-		if building["osm"] == TEMPLE:
+		if gateways.has(building["osm"]):
 			_temple(ring)
 			continue
 		_prism(ring, 0.0, building["height"], WALLS[i % WALLS.size()], true)

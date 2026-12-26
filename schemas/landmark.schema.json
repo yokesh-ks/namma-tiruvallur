@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Landmark",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "osm",
+    "description",
+    "history",
+    "verified",
+    "sources",
+    "photos"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "name_ta": {
+      "type": "string"
+    },
+    "osm": {
+      "type": "string",
+      "pattern": "^way/[0-9]+$"
+    },
+    "model": {
+      "enum": [
+        "gopuram"
+      ]
+    },
+    "view": {
+      "enum": [
+        "start"
+      ]
+    },
+    "view_distance": {
+      "type": "number"
+    },
+    "description": {
+      "type": "string"
+    },
+    "history": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "url",
+          "licence",
+          "accessed"
+        ]
+      }
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "attribution",
+          "licence"
+        ]
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@
 """Turn an Overpass result into the compact town data the game and directory read.
 
 Usage: python3 tools/build_town.py [reference_only/osm.json]
+       python3 tools/build_town.py --query   (print the Overpass query to run)
 Settings come from research/town.config.json. Data is (c) OpenStreetMap contributors, ODbL.
 """
 import json
@@ -111,7 +112,18 @@ def nearest_on_road(roads, target):
     return best[1]
 
 
+def query():
+    """The Overpass query for the configured origin and radius."""
+    around = f'(around:{HALF},{ORIGIN["lat"]},{ORIGIN["lon"]})'
+    selectors = [f'nwr{around}["name"]', f'way{around}["building"]', f'way{around}["highway"]',
+                 f'way{around}["natural"="water"]', f'way{around}["landuse"~"reservoir|basin"]']
+    return "[out:json][timeout:60];\n(\n" + "".join(f"  {s};\n" for s in selectors) + ");\nout body geom;\n"
+
+
 def main():
+    if sys.argv[1:] == ["--query"]:
+        print(query(), end="")
+        return
     source = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "reference_only/osm.json")
     raw = json.loads(source.read_text())
     town = build(raw["elements"])

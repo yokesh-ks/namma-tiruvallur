@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Town config",
+  "type": "object",
+  "required": [
+    "town",
+    "title",
+    "area_status",
+    "origin",
+    "half_size_m",
+    "start_near",
+    "start_yaw_deg"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "town": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "area_status": {
+      "type": "string"
+    },
+    "origin": {
+      "$ref": "#/$defs/latlon"
+    },
+    "half_size_m": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "start_near": {
+      "$ref": "#/$defs/latlon"
+    },
+    "start_yaw_deg": {
+      "type": "number"
+    },
+    "skip_categories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "latlon": {
+      "type": "object",
+      "required": [
+        "lat",
+        "lon"
+      ],
+      "properties": {
+        "lat": {
+          "type": "number"
+        },
+        "lon": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

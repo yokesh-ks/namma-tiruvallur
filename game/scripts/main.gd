@@ -61,8 +61,14 @@ func _go_to_linked(data: Dictionary) -> void:
 			return
 	for place: Dictionary in data["places"]:
 		if place["id"] == id:
+			if _faces_from_start("way/" + id.trim_prefix("way-")):
+				return
 			_look_at_from_road(data, Vector2(place["x"], place["z"]), 22.0)
 			return
+
+
+func _faces_from_start(osm: String) -> bool:
+	return _landmarks.any(func(mark: Dictionary) -> bool: return mark["osm"] == osm and mark.get("view", "") == "start")
 
 
 func _look_at_from_road(data: Dictionary, target: Vector2, distance: float) -> void:
