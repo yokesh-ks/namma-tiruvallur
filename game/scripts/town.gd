@@ -93,49 +93,35 @@ func _apply_time() -> void:
 
 
 func _buildings() -> void:
-	var gateways := {} # outlines drawn as a temple compound instead of a block
+	var sacred := {} # outline id -> name, for structures that must not be invented
 	for landmark: Dictionary in Landmarks.load_all(data):
-		if landmark.get("model", "") == "gopuram":
-			gateways[landmark["osm"]] = true
+		if landmark.get("model", "") == "awaiting_reference":
+			sacred[landmark["osm"]] = landmark["name"]
 	var i := 0
 	for building: Dictionary in data["buildings"]:
 		var ring := _points(building["points"])
-		if gateways.has(building["osm"]):
-			_temple(ring)
+		if sacred.has(building["osm"]) or building.get("worship", false):
+			_awaiting_reference(ring, building["height"], sacred.get(building["osm"], "Place of worship"))
 			continue
 		_prism(ring, 0.0, building["height"], WALLS[i % WALLS.size()], true)
 		i += 1
 
 
-func _temple(ring: PackedVector2Array) -> void:
-	# Compound wall on the mapped footprint, open on the east for a five-tier gateway.
-	# Massing is a placeholder: sources disagree on five or seven tiers.
+## Temples and other religious structures stay plain blocks until a reference is
+## supplied: no entrances, tiers, pillars or deities (docs/accuracy-rules.md).
+func _awaiting_reference(ring: PackedVector2Array, height: float, title: String) -> void:
+	_prism(ring, 0.0, height, STONE, true)
 	var box := Rect2(ring[0], Vector2.ZERO)
 	for p in ring:
 		box = box.expand(p)
-	var east := box.end.x
-	var west := box.position.x
-	var north := box.position.y
-	var south := box.end.y
-	var mid := (north + south) / 2
-	for wall: Array in [[Vector2(west, north), Vector2(east, north)], [Vector2(east, south), Vector2(west, south)],
-			[Vector2(west, south), Vector2(west, north)], [Vector2(east, north), Vector2(east, mid - 6)],
-			[Vector2(east, mid + 6), Vector2(east, south)]]:
-		_thick_wall(wall[0], wall[1], 4.0, 0.8, Color("#c9b7a0"))
-	var at := Vector2(east, mid)
-	_block(at + Vector2(0, -4.5), Vector2(8, 4), 0, 6.0, STONE, true)
-	_block(at + Vector2(0, 4.5), Vector2(8, 4), 0, 6.0, STONE, true)
-	_block(at, Vector2(8, 13), 6.0, 1.0, STONE, false)
-	var y := 7.0
-	for tier in 5:
-		var shrink := 1.0 - tier * 0.13
-		_block(at, Vector2(7.5 * shrink, 12 * shrink), y, 2.6, Color("#cdb89a") if tier % 2 == 0 else Color("#b9a284"), false)
-		y += 2.6
-	_block(at, Vector2(2, 5), y, 1.2, Color("#c58a3d"), false)
-	# Sanctum massing inside the compound.
-	var centre := box.get_center()
-	_block(centre, Vector2(24, 16), 0, 5.0, Color("#d8c3a5"), true)
-	_block(centre, Vector2(8, 8), 5.0, 4.0, Color("#c58a3d"), false)
+	var label := Label3D.new()
+	label.text = "%s\nShape awaiting reference" % title
+	label.position = Vector3(box.get_center().x, height + 3.0, box.get_center().y)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.pixel_size = 0.03
+	label.outline_size = 10
+	label.visibility_range_end = 250.0
+	add_child(label)
 
 
 func _tank(ring: PackedVector2Array) -> void:
@@ -188,12 +174,6 @@ func _prism(ring: PackedVector2Array, base: float, height: float, color: Color, 
 	for i in range(0, indices.size(), 3):
 		var p := [ring[indices[i]], ring[indices[i + 1]], ring[indices[i + 2]]]
 		_tri(_painted, Vector3(p[0].x, top, p[0].y), Vector3(p[1].x, top, p[1].y), Vector3(p[2].x, top, p[2].y), Vector3.UP)
-
-
-func _block(centre: Vector2, size: Vector2, base: float, height: float, color: Color, solid: bool) -> void:
-	var h := size / 2
-	_prism(PackedVector2Array([centre + Vector2(-h.x, -h.y), centre + Vector2(h.x, -h.y),
-		centre + Vector2(h.x, h.y), centre + Vector2(-h.x, h.y)]), base, height, color, solid)
 
 
 func _thick_wall(a: Vector2, b: Vector2, height: float, thickness: float, color: Color) -> void:

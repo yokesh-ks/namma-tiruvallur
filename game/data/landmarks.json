@@ -6,11 +6,11 @@
       "name": "Veeraraghava Swamy Temple",
       "name_ta": "வீரராகவ ஸ்வாமி கோவில்",
       "osm": "way/910297560",
-      "model": "gopuram",
+      "model": "awaiting_reference",
       "view": "start",
-      "description": "Temple to Vishnu as Veeraraghava Perumal, with a gateway tower inside a granite wall. The 3D shape here is a placeholder.",
+      "description": "Temple to Vishnu as Veeraraghava Perumal, with a gateway tower inside a granite wall. In 3D it is a plain block: its shape is awaiting a reference.",
       "history": "It is counted among the 108 Divya Desams praised in the Alvar saints' Tamil hymns of the 6th to 9th centuries. It is believed to have been begun by the Pallavas in the late 8th century, with later additions including by the Thanjavur Nayaks, and it has three inscriptions from the Chola period. The Ahobila Matha administers it.",
-      "notes": "Sources differ on whether the gateway tower has five or seven tiers. The model shows five.",
+      "notes": "Sources differ on whether the gateway tower has five or seven tiers. No tower, entrance or deity is modelled until a reference is provided.",
       "verified": false,
       "sources": [
         { "title": "Wikipedia: Veeraraghava Swamy Temple", "url": "https://en.wikipedia.org/wiki/Veeraraghava_Swamy_Temple", "licence": "CC BY-SA 4.0", "accessed": "2026-12-26" }

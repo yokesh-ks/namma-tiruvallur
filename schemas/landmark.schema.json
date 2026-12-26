@@ -30,7 +30,7 @@
     },
     "model": {
       "enum": [
-        "gopuram"
+        "awaiting_reference"
       ]
     },
     "view": {

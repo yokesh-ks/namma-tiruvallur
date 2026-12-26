@@ -17,7 +17,7 @@ Download: about 9.7 MB gzipped, of a 10 MB budget.
 |---|---|
 | Confirmed MVP boundary and hero landmarks | Your decision. Today: a draft 800 m around the temple |
 | 8–15 real profiles | A consent owner, then participants. Only one labelled sample exists |
-| Photoreal (T3) landmarks, photos, textures, signage | Permissioned video or your own photos. All shapes and colours are placeholders |
+| Photoreal (T3) landmarks, photos, textures, signage | Permissioned video or your own photos. Shapes and colours are placeholders; religious structures stay plain blocks ([accuracy rules](accuracy-rules.md)) |
 | Verified history | A local historian. Sources so far are Wikipedia and OpenStreetMap |
 | Ratings and review signals | Google Places API key with billing |
 | Buildings missing from the map | More OpenStreetMap mapping, or an open building-footprint dataset |

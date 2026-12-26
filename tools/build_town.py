@@ -19,6 +19,7 @@ HALF = CONFIG["half_size_m"]
 WIDTHS = {"primary": 11, "trunk_link": 8, "unclassified": 7, "residential": 5.5,
           "living_street": 4, "service": 3.5, "pedestrian": 4, "footway": 2,
           "path": 2, "track": 3}
+RELIGIOUS = ("temple", "church", "mosque", "chapel", "shrine", "cathedral", "gurdwara", "synagogue", "monastery")
 CATEGORY_KEYS = ("amenity", "shop", "office", "tourism", "historic", "leisure")
 
 
@@ -80,7 +81,10 @@ def build(elements):
             if len(ring) > 2 and all(inside(p) for p in ring):
                 town["water"].append({"osm": f"way/{e['id']}", "points": ring})
         elif "building" in tags and len(ring) > 2 and all(inside(p) for p in ring):
-            town["buildings"].append({"osm": f"way/{e['id']}", "height": height_of(tags), "points": ring})
+            building = {"osm": f"way/{e['id']}", "height": height_of(tags), "points": ring}
+            if tags.get("amenity") == "place_of_worship" or tags.get("building") in RELIGIOUS:
+                building["worship"] = True  # never decorated: docs/accuracy-rules.md
+            town["buildings"].append(building)
 
         category = category_of(tags)
         if "name" in tags and category and category not in CONFIG["skip_categories"]:
