@@ -12,7 +12,7 @@ def build(store, config):
         db.execute(f"CREATE VIRTUAL TABLE photos USING fts5({', '.join(FIELDS)}, tokenize='unicode61 remove_diacritics 0')")
         db.executemany(f"INSERT INTO photos VALUES ({','.join('?' * len(FIELDS))})", [
             (r.title, r.author, r.licence, r.description, " ".join(names.get(p, p) for p in r.parts),
-             " ".join(r.ocr + r.categories), r.page) for r in store.manifest.records])
+             " ".join(r.ocr + r.categories + [r.transcript]), r.page) for r in store.manifest.records])
     return path
 
 

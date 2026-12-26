@@ -23,6 +23,8 @@ reference_only/.venv/bin/python tools/resources/cli.py all tools/resources/landm
 `search`, `download`, `analyse` and `report` run the steps one at a time. `--ocr` reads signs, `--clip` suggests labels,
 `find --words "tank"` searches what was collected. The report also shows coverage, licences, a timeline, a map of
 located photos and Wikidata candidates.
+`--transcribe` writes down what is said near each video frame and labels the frame from it
+(`requirements-speech.txt`).
 `blur` writes copies with faces and number plates blurred, and `places` writes `docs/landmarks/index.md`.
 Open `reference_only/landmarks/<id>/reports/report.html` to see the result.
 

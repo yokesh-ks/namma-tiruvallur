@@ -95,6 +95,7 @@ class Record(BaseModel):
     parts: list[str] = []
     label_source: str = ""
     ocr: list[str] = []
+    transcript: str = ""             # speech near a video frame
     clip: dict[str, float] = Field(default_factory=dict)
 
     @model_validator(mode="after")

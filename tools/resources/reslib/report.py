@@ -15,13 +15,14 @@ PAGE = """<!doctype html><meta charset="utf-8"><title>{{ config.name }}: resourc
 <p>{% for status, n in counts.items() %}{{ status }}: {{ n }}{% if not loop.last %}, {% endif %}{% endfor %}</p>
 <h2>Coverage by part</h2>
 <table><tr><th>Part</th><th>பகுதி</th><th>Photos</th></tr>{% for part, files in coverage %}<tr style="background:hsl({{ [files|length, 4]|min * 30 }},70%,85%)"><td>{{ part.name }}</td><td>{{ part.name_ta }}</td><td>{{ files|length or "MISSING" }}</td></tr>{% endfor %}</table>
+<h2>Coverage by source</h2><table><tr><th>Part</th>{% for s in source_names %}<th>{{ s }}</th>{% endfor %}</tr>{% for part, files in coverage %}<tr><td>{{ part.name }}</td>{% for s in source_names %}{% set n = files|selectattr("source", "equalto", s)|list|length %}<td style="background:hsl({{ [n, 4]|min * 30 }},70%,85%)">{{ n }}</td>{% endfor %}</tr>{% endfor %}</table>
 <h2>Licences</h2><table><tr><th>Licence</th><th>Entries</th><th>Publishable</th></tr>{% for licence, n, ok in licences %}<tr><td>{{ licence }}</td><td>{{ n }}</td><td>{{ ok }}</td></tr>{% endfor %}</table>
 <h2>Timeline</h2><table><tr><th>Year taken</th><th>Photos</th></tr>{% for year, rows in timeline %}<tr><td>{{ year }}</td><td>{% for r in rows %}{{ r.title }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>{% endfor %}</table>
 <h2>Where taken</h2>{% if dots %}<svg width="400" height="400" style="border:1px solid #ccc"><circle cx="200" cy="200" r="6" fill="red"/>{% for x, y, title in dots %}<circle cx="{{ x }}" cy="{{ y }}" r="4"><title>{{ title }}</title></circle>{% endfor %}</svg><p>Red: the landmark. 400 m to each edge, north up.</p>{% else %}<p>No photo carries a location.</p>{% endif %}
 {% if wikidata %}<h2>Wikidata</h2><ul>{% for w in wikidata %}<li><a href="{{ w.url }}">{{ w.id }}</a> {{ w.label }}: {{ w.description }}</li>{% endfor %}</ul>{% endif %}
 <h2>Contact sheet</h2><div class="grid">{% for r in usable %}<figure><img src="../webp/{{ stem(r) }}.webp" loading="lazy">
 <figcaption><b>{{ r.title }}</b><br>{{ r.author }}, {{ r.licence }}<br>{{ r.width }}x{{ r.height }}, {{ r.parts|join(", ") or "unlabelled" }}{% if r.note %}<br>{{ r.note }}{% endif %}
-{% if r.ocr %}<br>Text: {{ r.ocr|join(" | ") }}{% endif %}</figcaption></figure>{% endfor %}</div>
+{% if r.ocr %}<br>Text: {{ r.ocr|join(" | ") }}{% endif %}{% if r.transcript %}<br>Heard: {{ r.transcript }}{% endif %}</figcaption></figure>{% endfor %}</div>
 <h2>Links only and failures</h2><ul>{% for r in others %}<li>{{ r.status.value }}: <a href="{{ r.page }}">{{ r.title }}</a> ({{ r.licence or "no licence stated" }}) {{ r.note }}</li>{% endfor %}</ul>
 """
 
@@ -65,7 +66,7 @@ def html(store, config: Config):
     env.globals["stem"] = lambda r: r.file.rsplit("/", 1)[-1].rsplit(".", 1)[0]
     page = env.from_string(PAGE).render(
         config=config, licences=licences(records), timeline=timeline(records), dots=dots(config, records),
-        wikidata=store.manifest.wikidata, counts=Counter(r.status.value for r in records), coverage=coverage(config, records),
+        source_names=sorted({r.source for r in records}), wikidata=store.manifest.wikidata, counts=Counter(r.status.value for r in records), coverage=coverage(config, records),
         usable=[r for r in records if r.status in USABLE], others=[r for r in records if r.status not in USABLE])
     path = store.reports / "report.html"
     path.write_text(page)

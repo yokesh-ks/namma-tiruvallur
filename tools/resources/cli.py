@@ -9,7 +9,7 @@ sys.path.insert(0, str(HERE))
 
 from loguru import logger  # noqa: E402
 
-from reslib import analyse, index, places, report, sources  # noqa: E402
+from reslib import analyse, index, places, report, sources, speech  # noqa: E402
 from reslib.http import Client  # noqa: E402
 from reslib.models import Config  # noqa: E402
 from reslib.store import REPO, Store  # noqa: E402
@@ -26,6 +26,7 @@ def main(argv=None) -> int:
     parser.add_argument("--limit", type=int, default=0, help="most files to download this run")
     parser.add_argument("--ocr", action="store_true")
     parser.add_argument("--clip", action="store_true")
+    parser.add_argument("--transcribe", action="store_true", help="speech in recordings")
     parser.add_argument("--radius", type=int, default=6000, help="metres, for places")
     args = parser.parse_args(argv)
     logger.remove()
@@ -58,6 +59,8 @@ def main(argv=None) -> int:
         logger.info("{} files downloaded", store.fetch(client, args.limit))
     if args.command in ("analyse", "all"):
         analyse.run(store, config, args.ocr, args.clip)
+        if args.transcribe:
+            speech.transcribe(store, config)
     if args.command == "blur":
         logger.info("{} regions blurred; check the copies by eye", analyse.blur_copies(store))
     if args.command in ("report", "analyse", "all"):

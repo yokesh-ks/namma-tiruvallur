@@ -9,7 +9,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from reslib import analyse, index, places, report, sources  # noqa: E402
+from reslib import analyse, index, places, report, sources, speech  # noqa: E402
 from reslib.http import Client, Refused, Throttled, check_url  # noqa: E402
 from reslib.models import Config, Record, Status, licence_allows_use  # noqa: E402
 from reslib.store import Store  # noqa: E402
@@ -150,6 +150,16 @@ def test_video_gives_one_sharp_frame_per_changed_view(tmp_path):
 def test_a_video_without_licence_or_permission_is_skipped(tmp_path):
     config = CONFIG.model_copy(update={"videos": [{"path": str(tmp_path / "other.mp4")}]})
     assert list(sources.permitted_videos(config, None)) == []
+
+
+def test_speech_near_a_frame_is_stored_and_labels_it(tmp_path):
+    store = Store("test-temple", tmp_path)
+    store.manifest.add(Record(source="video", title="w at 10.0s.jpg", url="w.mp4#t=10.0", page="w.mp4#t=10.0",
+                              licence="own", timestamp_seconds=10.0, file="raw/x.jpg", status=Status.ACCEPTED))
+    speech.transcribe(store, CONFIG, engine=lambda path, models: [(8.0, 12.0, "this is the tank"), (60.0, 62.0, "an arch")])
+    record = store.manifest.records[0]
+    assert record.transcript == "this is the tank"
+    assert record.parts == ["tank"] and record.label_source == "speech"
 
 
 def test_places_are_grouped_and_measured():
