@@ -41,13 +41,31 @@ analysis, full inscription OCR. Google Street View and Maps are on the list but 
 | Resource | Checked | Licence | Note |
 |---|---|---|---|
 | [Inheritage API](https://github.com/Inheritage-Foundation/Inheritage-SDK-v1) | Exists | Code Apache 2.0, data stated CC BY 4.0 | Its list returned 612 sites; this temple is not among them |
-| [IndicPhotoOCR](https://github.com/Bhashini-IITJ/IndicPhotoOCR) | Exists | MIT | Candidate for Tamil signs; install size not measured |
+| [IndicPhotoOCR](https://github.com/Bhashini-IITJ/IndicPhotoOCR) | Exists | MIT | Best candidate for Tamil signs. Pins its own torch and needs a 470 MB model and more, so over 1 GB: ask first |
 | [Whisper](https://github.com/openai/whisper) | Exists | MIT | For videos |
 | [indic-voice-pipeline](https://github.com/humancto/indic-voice-pipeline) | Exists, very small project | MIT | For videos |
 | [video2images](https://pypi.org/project/video2images/) | Exists | MIT | For videos |
 | [quickframe](https://pypi.org/project/quickframe/) | Exists | MIT | For videos |
 | [viddup on PyPI](https://github.com/Pengfei-Kou/viddup) | Exists | MIT | Another project of the same name is GPL 2.0; use only this one |
 | South India Temples GPS Directory | Not found under that name | Unknown | [A Tamil Nadu temple list](https://github.com/rajanand/tamilnadu-temples) exists with no licence seen; not used |
+
+## The rest of yokesh's list (unverified)
+
+Recorded as suggested. Existence, licence and coverage of this temple have **not** been checked.
+
+| Area | Resources | Licence limit, as suggested |
+|---|---|---|
+| Heritage images and models | Met Museum, Cleveland Museum, a museum aggregator, Finna | Mostly CC0 or open |
+| 3D heritage | Tirtha (NISER) | **Non-commercial** |
+| Temple maps | GRID, Nityaradhya, Cultural Places of India (HDX), Overpass | CC0 or OpenStreetMap; Overpass is already used |
+| Tamil text in pictures | Chitrapathak, Agaram | Check each model |
+| Tamil text in pictures | Qwen-SEA-LION-OCR | **Non-commercial, research use** |
+| Tamil speech | WhisTam, ADA-STT, Praxy-STT, Solai | Check each model |
+| Video frames | simple-video-utils, video-helper, a scene extractor | Check each |
+| Duplicates | imagededup, difPy, imgsim-py, dedup-image, imgDedup | Check each |
+| Labelling | VisioFirm, auto_labeler, LabelLens, MagicLabel | Check each |
+
+Images from any of these may be published only as their own licence allows.
 
 ## Known limits
 
