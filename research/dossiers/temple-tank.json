@@ -1,0 +1,19 @@
+{
+  "identity": {
+    "place_id": "temple-tank",
+    "name_en": "Temple tank",
+    "category": "temple tank",
+    "coordinates": {
+      "lat": 13.142184,
+      "lon": 79.906426
+    }
+  },
+  "history": {
+    "summary": "The temple's tank is called Hritayathabhanasini Pushkarni. No sourced history of the tank itself has been collected yet.",
+    "citations": [
+      "https://en.wikipedia.org/wiki/Veeraraghava_Swamy_Temple",
+      "https://www.openstreetmap.org/way/174970717"
+    ]
+  },
+  "source_ledger_ref": "provenance.md"
+}

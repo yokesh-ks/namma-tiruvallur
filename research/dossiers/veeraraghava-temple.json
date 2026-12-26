@@ -1,0 +1,19 @@
+{
+  "identity": {
+    "place_id": "veeraraghava-temple",
+    "name_en": "Veeraraghava Swamy Temple",
+    "category": "temple",
+    "coordinates": {
+      "lat": 13.143372,
+      "lon": 79.906796
+    },
+    "name_ta": "வீரராகவ ஸ்வாமி கோவில்"
+  },
+  "history": {
+    "summary": "It is counted among the 108 Divya Desams praised in the Alvar saints' Tamil hymns of the 6th to 9th centuries. It is believed to have been begun by the Pallavas in the late 8th century, with later additions including by the Thanjavur Nayaks, and it has three inscriptions from the Chola period. The Ahobila Matha administers it.",
+    "citations": [
+      "https://en.wikipedia.org/wiki/Veeraraghava_Swamy_Temple"
+    ]
+  },
+  "source_ledger_ref": "provenance.md"
+}

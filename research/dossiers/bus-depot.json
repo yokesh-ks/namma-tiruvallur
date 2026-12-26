@@ -1,0 +1,12 @@
+{
+  "identity": {
+    "place_id": "bus-depot",
+    "name_en": "Thiruvallur Bus Depot",
+    "category": "bus depot",
+    "coordinates": {
+      "lat": 13.140313,
+      "lon": 79.908288
+    }
+  },
+  "source_ledger_ref": "provenance.md"
+}

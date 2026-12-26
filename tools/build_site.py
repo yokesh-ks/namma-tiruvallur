@@ -4,6 +4,7 @@
 Usage: python3 tools/build_site.py  ->  build/web/directory/index.html
 """
 import json
+import re
 from html import escape
 from pathlib import Path
 
@@ -97,6 +98,28 @@ def landmark_page(mark, title):
     return page(f'{mark["name"]} · {title}', body)
 
 
+def privacy_page(title):
+    """The draft notice in docs/privacy-notice.md, published with the directory (FR-31)."""
+    lines, items = [], []
+    for line in (ROOT / "docs/privacy-notice.md").read_text().splitlines():
+        if line.startswith("- "):
+            items.append(f"<li>{escape(plain(line[2:]))}</li>")
+            continue
+        if items:
+            lines.append(f'<ul>{"".join(items)}</ul>')
+            items = []
+        if line.startswith("# "):
+            lines.append(f"<h1>{escape(line[2:])}</h1>")
+        elif line:
+            lines.append(f"<p>{escape(plain(line))}</p>")
+    return page(f"Privacy · {title}", f'<p><a href="index.html">Back to the {escape(title)}</a></p><main>{"".join(lines)}</main>')
+
+
+def plain(text):
+    """Drop Markdown links and their "see ..." asides, which point at repository files."""
+    return re.sub(r" \(see [^()]*\([^()]*\)\)", "", text)
+
+
 def section(title, items, empty):
     listing = f'<ul>{"".join(items)}</ul>' if items else f"<p>{escape(empty)}</p>"
     return f"<h2>{escape(title)}</h2>{listing}"
@@ -123,11 +146,12 @@ def build():
         + section("Landmarks", [landmark_item(m) for m in landmarks], "No landmarks yet.")
         + section("Places", [place_item(p) for p in places], "No places yet.")
         + '</main><footer><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, '
-        f'ODbL 1.0. Extracted {escape(town["extracted"][:10])}.</p></footer>'
+        f'ODbL 1.0. Extracted {escape(town["extracted"][:10])}.</p><p><a href="privacy.html">Privacy notice (draft)</a></p></footer>'
         f"<script>{SCRIPT}</script>"
     )
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "index.html").write_text(page(title, body))
+    (OUT / "privacy.html").write_text(privacy_page(title))
     for mark in landmarks:
         (OUT / f'landmark-{mark["id"]}.html').write_text(landmark_page(mark, title))
     size = sum(f.stat().st_size for f in OUT.rglob("*.html"))
