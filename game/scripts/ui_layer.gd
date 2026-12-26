@@ -17,6 +17,9 @@ var _met: Label
 var _stats: Label
 var _stats_clock := 0.0
 var _time: Button
+var _help: Label
+var _bar: VBoxContainer
+var _scroll: ScrollContainer
 var _slow: Button
 var _slow_seconds := 0.0
 
@@ -28,10 +31,8 @@ func _ready() -> void:
 	add_child(root)
 
 	var touch := DisplayServer.is_touchscreen_available()
-	if touch: # phones shrink the 720 px design height, so enlarge the UI
-		get_window().content_scale_factor = 1.5
 	var help := _text("Streets © OpenStreetMap contributors (ODbL). Buildings are placeholders.\n" + ("Joystick to walk, drag to look, tap the ground to go there." if touch else "WASD or arrows to walk, Shift to run, drag to look, wheel to zoom, click to go. E meet, R restart, F3 stats."))
-	help.custom_minimum_size.x = 460 if touch else 560
+	_help = help
 	var notes := VBoxContainer.new()
 	notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	notes.position = Vector2(16, 12)
@@ -43,6 +44,7 @@ func _ready() -> void:
 	notes.add_child(_met)
 
 	var bar := VBoxContainer.new()
+	_bar = bar
 	root.add_child(bar)
 	_button(bar, "Return to start").pressed.connect(func() -> void: respawn_requested.emit())
 	_time = _button(bar, "Time: Afternoon")
@@ -93,7 +95,7 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	margin.add_child(column)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(400, 280)
+	_scroll = scroll
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
 	_card_text = _text("")
@@ -111,6 +113,9 @@ func _ready() -> void:
 	close.custom_minimum_size.y = 44
 	close.pressed.connect(close_card)
 	column.add_child(close)
+
+	get_window().size_changed.connect(_fit)
+	_fit()
 
 
 ## Shows the action button, or hides it and any open card when nothing is in reach.
@@ -152,6 +157,28 @@ func set_met(names: Array) -> void:
 
 func toggle_stats() -> void:
 	_stats.visible = not _stats.visible
+
+
+## Keeps one UI unit close to one CSS pixel on phones, where the 1280 x 720 design
+## would otherwise shrink to unreadable text, and fits widgets to narrow screens.
+func _fit() -> void:
+	var window := get_window()
+	var size := Vector2(window.size)
+	var stretch := minf(size.x / 1280.0, size.y / 720.0)
+	if stretch <= 0.0:
+		return
+	var factor := maxf(1.0, DisplayServer.screen_get_scale() * 0.9 / stretch)
+	if not is_equal_approx(window.content_scale_factor, factor):
+		window.content_scale_factor = factor # fires size_changed again, which lays out
+	var view := size / (stretch * factor)
+	var narrow := view.x < 700.0
+	_help.custom_minimum_size.x = view.x - 32.0 if narrow else 560.0
+	_bar.offset_top = 110.0 if narrow else 16.0
+	_stats.offset_top = 260.0 if narrow else 170.0
+	_prompt.offset_bottom = -200.0 if narrow else -40.0
+	_prompt.offset_top = _prompt.offset_bottom - 56.0
+	_scroll.custom_minimum_size = Vector2(minf(400.0, view.x - 64.0), minf(280.0, view.y - 260.0))
+	_card_text.custom_minimum_size.x = _scroll.custom_minimum_size.x - 20.0
 
 
 func set_time(name: String) -> void:
