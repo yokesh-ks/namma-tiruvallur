@@ -5,6 +5,7 @@ from urllib.parse import quote
 
 from loguru import logger
 
+from . import video
 from .models import Config, Record, Status, licence_allows_use
 
 COMMONS = "https://commons.wikimedia.org/w/api.php"
@@ -23,7 +24,7 @@ def relevant(config: Config, *texts: str) -> bool:
 
 
 def _with_status(**fields) -> Record:
-    if not licence_allows_use(fields.get("licence", "")):
+    if not (licence_allows_use(fields.get("licence", "")) or fields.get("permission")):
         fields["status"] = Status.LINK_ONLY
     return Record(**fields)
 
@@ -148,6 +149,26 @@ def local(config: Config, client):
         for path in sorted(root.rglob("*")):
             if path.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
                 yield Record(source="local", title=path.name, url=str(path), page=str(path), author="owner", licence="own")
+            elif path.suffix.lower() in video.SUFFIXES:
+                yield from frames(path, author="owner", licence="own")
+
+
+def frames(path: Path, **rights):
+    for seconds in video.pick_times(path):
+        address = f"{path}#t={seconds}"
+        yield _with_status(source="video", title=f"{path.stem} at {seconds}s.jpg", url=address, page=address,
+                           timestamp_seconds=seconds, **rights)
+
+
+def permitted_videos(config: Config, client):
+    """Other people's recordings: only with a usable licence or a recorded permission."""
+    for entry in config.videos:
+        path = Path(entry["path"]).expanduser()
+        rights = {k: entry.get(k, "") for k in ("author", "licence", "permission")}
+        if not (licence_allows_use(rights["licence"]) or rights["permission"]):
+            logger.warning("skipped, no licence or permission: {}", path.name)
+            continue
+        yield from frames(path, **rights)
 
 
 def wikidata(config: Config, client) -> list[dict]:
@@ -174,6 +195,7 @@ def gather(config: Config, client, wanted: list[str]):
         "archive": lambda: archive(config, client),
         "url": lambda: direct_urls(config, client),
         "local": lambda: local(config, client),
+        "video": lambda: permitted_videos(config, client),
     }
     for name in wanted:
         try:

@@ -4,7 +4,8 @@
 - Decided by: Claude
 - Status: Open to change
 
-**Decision.** Images first. YouTube videos are not downloaded, and no video code is built yet.
+**Decision.** YouTube videos are not downloaded. Frames are taken from the owner's recordings, or videos with a licence or permission,
+and go through the same pipeline as photos.
 
 **Why.** YouTube's terms do not allow downloading.
 

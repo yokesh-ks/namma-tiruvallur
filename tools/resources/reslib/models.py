@@ -39,7 +39,8 @@ class Config(BaseModel):
     wikipedia: list[str] = []        # "en:Title"
     archive_query: str = ""
     urls: list[dict] = []            # {url, licence, author, title}
-    local_folders: list[str] = []    # the owner's own photos
+    local_folders: list[str] = []    # the owner's own photos and recordings
+    videos: list[dict] = []          # {path, author, licence or permission}
     parts: list[Part] = []
     labels: dict[str, list[str]] = {}  # manual: file title -> part ids
 
@@ -76,6 +77,7 @@ class Record(BaseModel):
     permission: str = ""             # who allowed reuse, and when, if the licence does not
     publishable: bool = False        # worked out below; only these may reach the game or git
     taken: str = ""
+    timestamp_seconds: Optional[float] = None  # for video frames
     description: str = ""
     categories: list[str] = []
     status: Status = Status.FOUND

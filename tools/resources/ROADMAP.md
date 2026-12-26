@@ -1,15 +1,15 @@
 # Roadmap
 
 Built: search, download, duplicate and quality checks, WebP copies, labels, OCR, blurring, report with coverage heatmap,
-licence table, capture-year timeline, location map, Tamil and English part names, Wikidata link, full-text search.
+licence table, capture-year timeline, frames from local recordings, location map, Tamil and English part names, Wikidata link, full-text search.
 
 ## Not built yet
 
 | Item | Waiting for |
 |---|---|
-| Video adapter (YouTube Creative Commons or permitted, and local files) | A video we may use |
-| Frame extraction and duplicate scenes | The video adapter |
-| Whisper transcription and keywords | The video adapter |
+| Duplicate scenes between videos, chapters and scene detection | Real recordings to tune on |
+| YouTube as a source | A way to get videos that its terms allow |
+| Whisper transcription and keywords | Real recordings with speech |
 | Mapillary source | A token from the owner |
 | Flickr source | A key from the owner |
 | Deity, history and ritual tags | A cited source for each tag |

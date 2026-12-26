@@ -14,7 +14,7 @@ from reslib.http import Client  # noqa: E402
 from reslib.models import Config  # noqa: E402
 from reslib.store import REPO, Store  # noqa: E402
 
-ALL_SOURCES = ["commons", "wikipedia", "openverse", "archive", "url", "local"]
+ALL_SOURCES = ["commons", "wikipedia", "openverse", "archive", "url", "local", "video"]
 
 
 def main(argv=None) -> int:

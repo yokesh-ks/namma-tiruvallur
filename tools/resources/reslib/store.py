@@ -4,6 +4,7 @@ from pathlib import Path
 
 from loguru import logger
 
+from . import video
 from .http import Throttled
 from .models import Manifest, Record, Status
 
@@ -40,7 +41,12 @@ class Store:
             if record.status not in (Status.FOUND, Status.FAILED) or (limit and done >= limit):
                 continue
             try:
-                body = Path(record.url).read_bytes() if record.source == "local" else client.image(record.url)
+                if record.source == "local":
+                    body = Path(record.url).read_bytes()
+                elif record.source == "video":
+                    body = video.frame_jpeg(record.url)
+                else:
+                    body = client.image(record.url)
                 target = self.path_for(record)
                 target.write_bytes(body)
                 record.file = str(target.relative_to(self.root))

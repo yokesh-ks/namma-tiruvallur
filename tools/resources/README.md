@@ -32,7 +32,8 @@ For another landmark, copy the `.toml` file and change the name, position, searc
 
 - Usable licences: CC0, CC BY, CC BY-SA, public domain, GODL-India and your own photos. Anything else is kept as a link only.
 - Each entry has `publishable`: true only for a usable licence or recorded permission. Nothing else may reach the game or git.
-- YouTube and other video is not downloaded; YouTube's terms do not allow it.
+- Video is not downloaded; YouTube's terms do not allow it. Recordings in your own folder, or listed under `videos` in the
+  config with a licence or permission, give one sharp frame for each changed view. Put only your own recordings in the folder.
 - Google Maps, Street View and other Google hosts are refused.
 - The user agent carries no personal details.
 - Originals are kept. WebP copies carry no EXIF, so no location travels with them.

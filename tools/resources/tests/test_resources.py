@@ -2,6 +2,7 @@
 import sys
 from pathlib import Path
 
+import cv2
 import numpy as np
 import pytest
 from PIL import Image
@@ -126,6 +127,29 @@ def test_search_timeline_licences_and_map(tmp_path):
     assert report.timeline(store.manifest.records)[0][0] == "2016"
     assert report.licences(store.manifest.records) == [("CC0", 1, 1)]
     assert report.dots(CONFIG, store.manifest.records)[0][:2] == (200, 145)
+
+
+def test_video_gives_one_sharp_frame_per_changed_view(tmp_path):
+    clip = tmp_path / "walk.mp4"
+    writer = cv2.VideoWriter(str(clip), cv2.VideoWriter_fourcc(*"mp4v"), 8, (640, 360))
+    for seed in (1, 1, 2):  # three 4-second windows, the second unchanged
+        noise = np.random.default_rng(seed).integers(0, 255, (9, 16, 3), dtype=np.uint8)
+        for _ in range(32):
+            writer.write(cv2.resize(noise, (640, 360), interpolation=cv2.INTER_NEAREST))
+    writer.release()
+    found = list(sources.frames(clip, author="owner", licence="own"))
+    assert [int(r.timestamp_seconds // 4) for r in found] == [0, 2]
+    store = Store("test-temple", tmp_path / "store")
+    for r in found:
+        store.manifest.add(r)
+    assert store.fetch(client=None) == 2
+    analyse.run(store, CONFIG)
+    assert all(r.width == 640 and r.publishable for r in store.manifest.records)
+
+
+def test_a_video_without_licence_or_permission_is_skipped(tmp_path):
+    config = CONFIG.model_copy(update={"videos": [{"path": str(tmp_path / "other.mp4")}]})
+    assert list(sources.permitted_videos(config, None)) == []
 
 
 def test_places_are_grouped_and_measured():
