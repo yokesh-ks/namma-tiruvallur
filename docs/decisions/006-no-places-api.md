@@ -9,3 +9,5 @@
 **Why.** Its terms restrict storing and reusing the data.
 
 **Alternatives.** Show live ratings later with Google's credit.
+
+The requirements document (section 12.2) names the Places API as the legitimate route for Google data.

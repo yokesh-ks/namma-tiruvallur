@@ -10,3 +10,5 @@ and go through the same pipeline as photos.
 **Why.** YouTube's terms do not allow downloading.
 
 **Alternatives.** The owner's own recordings.
+
+This differs from the requirements document, which allows `yt-dlp` for local reference only (sections 8.4 and 12.2).
