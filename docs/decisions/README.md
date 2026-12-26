@@ -25,7 +25,7 @@ One record per decision. Add a new one in the same commit as any later decision.
 | 019 | 2026-12-26 | [Static files and static JSON, no backend](019-static-no-backend.md) | Product requirements document | Accepted |
 | 020 | 2026-12-26 | [A plain directory page when 3D cannot run](020-directory-fallback.md) | Product requirements document | Accepted |
 | 021 | 2026-12-26 | [No real person without recorded consent](021-consent.md) | Product requirements document | Accepted |
-| 022 | 2026-12-26 | [Faces and number plates masked before use](022-masking.md) | Product requirements document | Accepted, not yet applied to the temple crops |
+| 022 | 2026-12-26 | [Faces and number plates masked before use](022-masking.md) | Product requirements document | Accepted |
 | 023 | 2026-12-26 | [Landmark faces textured from licensed photos](023-photo-faces.md) | Claude | Open to change, see 011 |
 | 024 | 2026-12-26 | [Work is pushed straight to main in small commits](024-push-to-main.md) | yokesh | Accepted |
 | 025 | 2026-12-26 | [The game runs locally; nothing is deployed](025-no-public-deployment.md) | Claude (working rule) | Open to change |
