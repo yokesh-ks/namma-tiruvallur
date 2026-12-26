@@ -10,13 +10,14 @@ const GROUND := Color("#b59a78")
 const ROAD := Color("#4b4846")
 const WATER := Color("#3f6b66")
 const STONE := Color("#9a938a")
+const KERB := Color("#c9c2b4")
 const WALLS: Array[Color] = [Color("#d9b48f"), Color("#c98d73"), Color("#e3d3ae"), Color("#9fb3a3"), Color("#c7a96b")]
 
 ## Sun angle and colour, sky, ambient light and fog for each time of day (FR-7).
 const TIMES := [
-	{"name": "Afternoon", "pitch": -38.0, "sun": Color("#ffe3b8"), "energy": 0.8, "top": Color("#7fa9d6"), "horizon": Color("#ecd9bd"), "ambient": 0.55, "fog": Color("#e6d3b3")},
-	{"name": "Evening", "pitch": -10.0, "sun": Color("#ff9a5a"), "energy": 0.7, "top": Color("#4c5f96"), "horizon": Color("#f0a46c"), "ambient": 0.45, "fog": Color("#c98f74")},
-	{"name": "Night", "pitch": -55.0, "sun": Color("#8fa6d8"), "energy": 0.18, "top": Color("#0b1026"), "horizon": Color("#232a45"), "ambient": 0.9, "fog": Color("#1c2238")},
+	{"name": "Afternoon", "pitch": -38.0, "sun": Color("#ffe3b8"), "energy": 0.8, "top": Color("#7fa9d6"), "horizon": Color("#ecd9bd"), "ambient": 0.55, "fog": Color("#e6d3b3"), "night": 0.0},
+	{"name": "Evening", "pitch": -10.0, "sun": Color("#ff9a5a"), "energy": 0.7, "top": Color("#4c5f96"), "horizon": Color("#f0a46c"), "ambient": 0.45, "fog": Color("#c98f74"), "night": 0.4},
+	{"name": "Night", "pitch": -55.0, "sun": Color("#8fa6d8"), "energy": 0.18, "top": Color("#0b1026"), "horizon": Color("#232a45"), "ambient": 0.9, "fog": Color("#1c2238"), "night": 1.0},
 ]
 
 var data: Dictionary
@@ -27,6 +28,9 @@ var _environment: Environment
 var _solid := PackedVector3Array() # wall triangles for one shared collision shape
 var _painted: SurfaceTool
 var _cells: Dictionary = {} # Vector2i -> SurfaceTool
+var _facade := ShaderMaterial.new()
+var _props: StreetProps
+var _main_roads: Array = [] # segments whose frontage gets shops
 
 
 static func load_data() -> Dictionary:
@@ -88,6 +92,8 @@ func _ready() -> void:
 		_tank(_points(water["points"]))
 	_boundary(half)
 	_commit_painted()
+	_props = StreetProps.new(data)
+	add_child(_props)
 	_collision()
 	_place_labels()
 	_apply_time()
@@ -110,6 +116,8 @@ func _apply_time() -> void:
 	_sky.ground_horizon_color = time["horizon"]
 	_environment.ambient_light_energy = time["ambient"]
 	_environment.fog_light_color = time["fog"]
+	_facade.set_shader_parameter("night", time["night"])
+	_props.set_night(time["night"])
 
 
 func _buildings() -> void:
@@ -117,20 +125,35 @@ func _buildings() -> void:
 	for landmark: Dictionary in Landmarks.load_all(data):
 		if landmark.get("model", "") == "awaiting_reference":
 			sacred[landmark["osm"]] = landmark["name"]
+	for road: Dictionary in data["roads"]:
+		if road["class"] == "primary":
+			var line := _points(road["points"])
+			for s in line.size() - 1:
+				_main_roads.append([line[s], line[s + 1]])
 	var i := 0
 	for building: Dictionary in data["buildings"]:
 		var ring := _points(building["points"])
 		if sacred.has(building["osm"]) or building.get("worship", false):
 			_awaiting_reference(ring, building["height"], sacred.get(building["osm"], "Place of worship"))
 			continue
-		_prism(ring, 0.0, building["height"], WALLS[i % WALLS.size()], true)
+		var paint := WALLS[i % WALLS.size()]
+		paint.a = 1.0 if _fronts_main_road(ring[0]) else 0.5
+		_prism(ring, 0.0, building["height"], paint, true)
 		i += 1
+
+
+func _fronts_main_road(at: Vector2) -> bool:
+	for segment: Array in _main_roads:
+		var a: Vector2 = segment[0]
+		if absf(a.x - at.x) < 400.0 and Geometry2D.get_closest_point_to_segment(at, a, segment[1]).distance_to(at) < 18.0:
+			return true
+	return false
 
 
 ## Temples and other religious structures stay plain blocks until a reference is
 ## supplied: no entrances, tiers, pillars or deities (docs/accuracy-rules.md).
 func _awaiting_reference(ring: PackedVector2Array, height: float, title: String) -> void:
-	_prism(ring, 0.0, height, STONE, true)
+	_prism(ring, 0.0, height, Color(STONE, 0.0), true) # alpha 0: no windows or doors
 	var box := Rect2(ring[0], Vector2.ZERO)
 	for p in ring:
 		box = box.expand(p)
@@ -161,7 +184,7 @@ func _tank(ring: PackedVector2Array) -> void:
 	st.set_material(material)
 	_instance(st.commit())
 	for i in ring.size():
-		_thick_wall(ring[i], ring[(i + 1) % ring.size()], 0.8, 1.0, STONE)
+		_thick_wall(ring[i], ring[(i + 1) % ring.size()], 0.8, 1.0, Color(STONE, 0.0))
 
 
 func _road(line: PackedVector2Array, width: float) -> void:
@@ -174,6 +197,12 @@ func _road(line: PackedVector2Array, width: float) -> void:
 		_use_cell(a)
 		_quad(Vector3(a.x - side.x, lift, a.y - side.y), Vector3(a.x + side.x, lift, a.y + side.y),
 			Vector3(b.x + side.x, lift, b.y + side.y), Vector3(b.x - side.x, lift, b.y - side.y), Vector3.UP, ROAD)
+		if width >= 5.5:
+			for edge: float in [-1.0, 1.0]:
+				var outer := side * edge
+				var inner := side * edge * (1.0 - 0.6 / width)
+				_quad(Vector3(line[i].x + inner.x, lift + 0.004, line[i].y + inner.y), Vector3(line[i].x + outer.x, lift + 0.004, line[i].y + outer.y),
+					Vector3(line[i + 1].x + outer.x, lift + 0.004, line[i + 1].y + outer.y), Vector3(line[i + 1].x + inner.x, lift + 0.004, line[i + 1].y + inner.y), Vector3.UP, KERB)
 
 
 ## Extrudes a footprint from base to base + height: walls, flat roof and optional collision.
@@ -187,12 +216,16 @@ func _prism(ring: PackedVector2Array, base: float, height: float, color: Color, 
 		var out := (b - a).normalized().orthogonal() * winding
 		var normal := Vector3(out.x, 0, out.y)
 		var corners: Array[Vector3] = [Vector3(a.x, base, a.y), Vector3(b.x, base, b.y), Vector3(b.x, top, b.y), Vector3(a.x, top, a.y)]
-		_quad(corners[0], corners[1], corners[2], corners[3], normal, color)
+		var run := a.distance_to(b)
+		_quad(corners[0], corners[1], corners[2], corners[3], normal, color,
+			[Vector2(0, 0), Vector2(run, 0), Vector2(run, height), Vector2(0, height)], Vector2(run, height))
 		if solid:
 			for c: int in [0, 1, 2, 0, 2, 3]:
 				_solid.append(corners[c])
 	var indices := Geometry2D.triangulate_polygon(ring)
-	_painted.set_color(color.darkened(0.25))
+	_painted.set_color(Color(color.darkened(0.25), 0.0))
+	_painted.set_uv(Vector2.ZERO)
+	_painted.set_uv2(Vector2.ZERO)
 	for i in range(0, indices.size(), 3):
 		var p := [ring[indices[i]], ring[indices[i + 1]], ring[indices[i + 2]]]
 		_tri(_painted, Vector3(p[0].x, top, p[0].y), Vector3(p[1].x, top, p[1].y), Vector3(p[2].x, top, p[2].y), Vector3.UP)
@@ -206,7 +239,7 @@ func _thick_wall(a: Vector2, b: Vector2, height: float, thickness: float, color:
 func _boundary(half: float) -> void:
 	var corners := [Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)]
 	for i in 4:
-		_thick_wall(corners[i], corners[(i + 1) % 4], 2.0, 1.0, Color("#7a6a55"))
+		_thick_wall(corners[i], corners[(i + 1) % 4], 2.0, 1.0, Color(Color("#7a6a55"), 0.0))
 
 
 func _signed_area(ring: PackedVector2Array) -> float:
@@ -223,19 +256,28 @@ func _points(raw: Array) -> PackedVector2Array:
 	return out
 
 
-func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, normal: Vector3, color: Color) -> void:
+func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, normal: Vector3, color: Color,
+		uv := [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO], size := Vector2.ZERO) -> void:
+	if size == Vector2.ZERO:
+		color.a = 0.0 # flat surfaces are never facades
 	_painted.set_color(color)
-	_tri(_painted, a, b, c, normal)
-	_tri(_painted, a, c, d, normal)
+	_painted.set_uv2(size)
+	_tri(_painted, a, b, c, normal, [uv[0], uv[1], uv[2]])
+	_tri(_painted, a, c, d, normal, [uv[0], uv[2], uv[3]])
 
 
 ## Godot treats clockwise triangles as front faces, so order them by the wanted normal.
-func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, normal: Vector3) -> void:
+func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, normal: Vector3, uv := []) -> void:
 	var flip := (b - a).cross(c - a).dot(normal) > 0
+	var corners := [a, c, b] if flip else [a, b, c]
+	var coords := uv
+	if flip and not uv.is_empty():
+		coords = [uv[0], uv[2], uv[1]]
 	st.set_normal(normal)
-	st.add_vertex(a)
-	st.add_vertex(c if flip else b)
-	st.add_vertex(b if flip else c)
+	for i in 3:
+		if not coords.is_empty():
+			st.set_uv(coords[i])
+		st.add_vertex(corners[i])
 
 
 ## Points _painted at the mesh for the cell holding this position.
@@ -249,12 +291,9 @@ func _use_cell(at: Vector2) -> void:
 
 
 func _commit_painted() -> void:
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.roughness = 0.9
+	_facade.shader = preload("res://scripts/facade.gdshader")
 	for st: SurfaceTool in _cells.values():
-		st.set_material(material)
+		st.set_material(_facade)
 		_instance(st.commit())
 	_cells.clear()
 

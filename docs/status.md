@@ -27,7 +27,7 @@ Download: about 9.7 MB gzipped, of a 10 MB budget.
 | Smaller engine build | A custom export template; only about 0.3 MB of budget is left |
 | Privacy notice, consent form, removal process | Drafts only: review and a named contact |
 | Analytics, optional backend | Deferred; none is included |
-| Trees, street furniture, area expansion | Not started |
+| Parked vehicles, signage text, area expansion | Not started. Trees and lamps are decorative and generated in code |
 
 Tap-to-walk still goes in a straight line and stops at walls.
 
