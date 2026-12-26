@@ -23,7 +23,7 @@ func _ready() -> void:
 	var touch := DisplayServer.is_touchscreen_available()
 	if touch: # phones shrink the 720 px design height, so enlarge the UI
 		get_window().content_scale_factor = 1.5
-	var help := _text("Graybox prototype. Not real geography.\n" + ("Joystick to walk, drag to look, tap the ground to go there." if touch else "WASD or arrows to walk, Shift to run, drag to look, wheel to zoom, click to go. E meet, R restart, F3 stats."))
+	var help := _text("Streets © OpenStreetMap contributors (ODbL). Buildings are placeholders.\n" + ("Joystick to walk, drag to look, tap the ground to go there." if touch else "WASD or arrows to walk, Shift to run, drag to look, wheel to zoom, click to go. E meet, R restart, F3 stats."))
 	help.position = Vector2(16, 12)
 	help.custom_minimum_size.x = 460 if touch else 560
 	root.add_child(help)

@@ -45,16 +45,16 @@ func _ready() -> void:
 	_pivot.add_child(_arm)
 	_camera = Camera3D.new()
 	_camera.fov = 65
-	_camera.far = 250
+	_camera.far = 300
 	_arm.add_child(_camera)
 	_apply_camera()
 
 
-func respawn(pos: Vector3) -> void:
+func respawn(pos: Vector3, yaw := 0.0) -> void:
 	global_position = pos
 	velocity = Vector3.ZERO
 	_target = null
-	_yaw = 0.0
+	_yaw = yaw
 	_pitch = -0.3
 	_apply_camera()
 

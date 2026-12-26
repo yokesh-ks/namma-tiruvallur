@@ -7,5 +7,7 @@
   nwr(around:800,13.1433,79.9067)["name"];
   way(around:800,13.1433,79.9067)["building"];
   way(around:800,13.1433,79.9067)["highway"];
+  way(around:800,13.1433,79.9067)["natural"="water"];
+  way(around:800,13.1433,79.9067)["landuse"~"reservoir|basin"];
 );
 out body geom;

@@ -1,6 +1,6 @@
 # Namma Tiruvallur
 
-A browser-based, walkable 3D Tiruvallur with consented local profiles. Currently a Phase 0 graybox: the layout is invented and the only profile is a sample.
+A browser-based, walkable 3D Tiruvallur with consented local profiles. Streets and building footprints come from OpenStreetMap; colours and landmark massing are placeholders, and the only profile is a sample.
 
 - [Product requirements](docs/PRD.md)
 - [Reference links](docs/reference-links.md)
@@ -15,6 +15,9 @@ godot --headless --path game --import
 godot --headless --path game --export-release Web ../build/web/index.html
 python3 -m http.server -d build/web 8060   # open http://localhost:8060/?stats
 ```
+
+## Refresh the map
+The area is set in `research/town.config.json`. Run `research/overpass/core.overpassql` (keep its coordinates in step), save the result as `reference_only/osm.json`, then `python3 tools/build_town.py`. Map data © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
 
 ## Check it
 ```sh

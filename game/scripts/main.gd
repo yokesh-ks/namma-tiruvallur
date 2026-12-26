@@ -1,20 +1,25 @@
 extends Node3D
 ## Bootstrap: builds the town, player, people and UI, and wires them together.
 
-const START := Vector3(0, 0.1, 40)
-
 var player: Player
+var _start := Vector3.ZERO
+var _start_yaw := 0.0
 var ui: UILayer
 var people: PeopleLayer
 var _met: Dictionary = {}
 
 
 func _ready() -> void:
-	add_child(preload("res://scenes/Town.tscn").instantiate())
+	var town: Town = preload("res://scenes/Town.tscn").instantiate()
+	add_child(town)
+	var start: Dictionary = town.data["start"]
+	_start = Vector3(start["x"], 0.1, start["z"])
+	_start_yaw = deg_to_rad(start["yaw_deg"])
 
 	player = preload("res://scenes/Player.tscn").instantiate()
-	player.position = START
+	player.position = _start
 	add_child(player)
+	player.respawn(_start, _start_yaw)
 
 	people = preload("res://scenes/PeopleLayer.tscn").instantiate()
 	add_child(people)
@@ -25,7 +30,7 @@ func _ready() -> void:
 
 	people.nearby_changed.connect(ui.set_nearby)
 	ui.meet_requested.connect(_meet)
-	ui.respawn_requested.connect(func() -> void: player.respawn(START))
+	ui.respawn_requested.connect(func() -> void: player.respawn(_start, _start_yaw))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -37,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				ui.close_card()
 			KEY_R:
-				player.respawn(START)
+				player.respawn(_start, _start_yaw)
 			KEY_F3:
 				ui.toggle_stats()
 
