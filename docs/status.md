@@ -1,4 +1,4 @@
-# Status (26 December 2026)
+# Status (27 December 2026)
 
 Earlier baseline and fact-check: [phase-0.md](phase-0.md).
 
@@ -6,7 +6,7 @@ Earlier baseline and fact-check: [phase-0.md](phase-0.md).
 | PRD phase | Done |
 |---|---|
 | 1 Research | Map data and candidate place list (`game/data/town.json`); partial dossiers for three landmarks |
-| 2 MVP | Real streets and footprints, three landmarks with cards and pages, directory with search and deep links, WebGL fallback, touch controls, Met list |
+| 2 MVP | Real streets and ground outlines, three landmarks with cards and pages, directory with search and deep links, WebGL fallback, touch controls, Met list |
 | 3 Enrichment | Walk, idle and wave motion; afternoon, evening and night; generated ambience and footsteps with a toggle |
 | 4 Template | Town config and landmark schemas, [fork guide](fork-guide.md) |
 
@@ -17,19 +17,19 @@ Download: about 9.7 MB gzipped, of a 10 MB budget.
 |---|---|
 | Confirmed MVP boundary and hero landmarks | Your decision. Today: a draft 800 m around the temple |
 | 8–15 real profiles | A consent owner, then participants. Only one labelled sample exists |
-| Photoreal (T3) landmarks, photos, textures, signage | Permissioned video or your own photos. Shapes and colours are placeholders; religious structures stay plain blocks ([accuracy rules](accuracy-rules.md)) |
+| Full temple model | Your own photos or video, and measurements ([survey checklist](survey-checklist.md)). Today: photographed front faces and plain walls ([accuracy rules](accuracy-rules.md)) |
 | Verified history | A local historian. Sources so far are Wikipedia and OpenStreetMap |
-| Ratings and review signals | Google Places API key with billing |
-| Real building heights and looks | Photos or survey data; heights are assumed where the map has none |
+| Ratings and review signals | Not pursued; the Places API is skipped ([decision 006](decisions/006-no-places-api.md)) |
+| Buildings and shops | Flat outlines until someone measures or photographs them (`game/data/verified.json`) |
 | Public site | Choice of host and domain; nothing has been deployed |
 | Frame rate and load time on a phone | The Android test device |
 | Tamil in the 3D view | A Tamil font, which may exceed the download budget (Tamil appears in the directory) |
 | Smaller engine build | A custom export template; only about 0.3 MB of budget is left |
 | Privacy notice, consent form, removal process | Drafts only: review and a named contact |
 | Analytics, optional backend | Deferred; none is included |
-| Parked vehicles, signage text, area expansion | Not started. Trees and lamps are decorative and generated in code |
+| Signage text, area expansion | Not started. No cars, trees or lamps, by decision ([007](decisions/007-verified-only.md), [008](decisions/008-no-objects.md)) |
 
-Tap-to-walk routes around buildings and water; trees and lamp posts are not obstacles.
+Tap-to-walk routes around water and solid structures.
 
 ## Open questions
 PRD section 15 is still open.

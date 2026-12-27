@@ -14,7 +14,7 @@ Evidenced: clearly shown. Unclear: shown partly, small, or from one side only. M
 | Gateway tower | Unclear | Four photos from different distances | Sides, back, an agreed tier count | Front face |
 | Compound walls | Unclear | One close view of a striped wall with a small shrine | Every side of the outer wall, its height | Plain wall, estimated |
 | Temple tank and steps | Evidenced from two or three sides | Wide views of water, steps and walls | The other banks, step counts | Wall and sides, estimated |
-| Pavilion in the tank | Unclear | Several distant views | A close view, the other faces | One flat photo |
+| Pavilion in the tank | Unclear | A clear front view (Tiruvallur9, 2016), several distant views | The other faces, depth | Front photo, openings cut out |
 | Pillars and halls inside | Unclear | Five views of individual pillars and halls | Where each stands, how many there are | Not built |
 | Tower over the sanctum | Missing | Nothing | Any view | Not built |
 | Deity images | Unclear | A festival-hall Garuda and one small old picture | Not to be built without permission and a source | Not built |
