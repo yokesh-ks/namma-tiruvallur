@@ -11,5 +11,5 @@
 **Alternatives.** Integrate when videos or a need exist.
 
 **Checked "add now" five.** Inheritage: exists, this temple not in its 612 entries. IndicPhotoOCR: exists (MIT), would exceed
-1 GB, waiting for yokesh. Whisper: used, through faster-whisper. Video2Images and quickframe: exist (MIT), not needed because
+1 GB, not installed for now (see 027). Whisper: used, through faster-whisper. Video2Images and quickframe: exist (MIT), not needed because
 OpenCV already picks frames. South India Temples GPS Directory: not found.

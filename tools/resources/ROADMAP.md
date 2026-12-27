@@ -41,7 +41,7 @@ analysis, full inscription OCR. Google Street View and Maps are on the list but 
 | Resource | Checked | Licence | Note |
 |---|---|---|---|
 | [Inheritage API](https://github.com/Inheritage-Foundation/Inheritage-SDK-v1) | Exists | Code Apache 2.0, data stated CC BY 4.0 | Its list returned 612 sites; this temple is not among them |
-| [IndicPhotoOCR](https://github.com/Bhashini-IITJ/IndicPhotoOCR) | Exists | MIT | Best candidate for Tamil signs. Pins its own torch and needs a 470 MB model and more, so over 1 GB: ask first |
+| [IndicPhotoOCR](https://github.com/Bhashini-IITJ/IndicPhotoOCR) | Exists | MIT | Best candidate for Tamil signs. Pins its own torch and needs a 470 MB model and more, so over 1 GB. yokesh: wait for sign photos, then ask again |
 | [Whisper](https://github.com/openai/whisper) | Exists | MIT | For videos |
 | [indic-voice-pipeline](https://github.com/humancto/indic-voice-pipeline) | Exists, very small project | MIT | For videos |
 | [video2images](https://pypi.org/project/video2images/) | Exists | MIT | For videos |

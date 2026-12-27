@@ -30,3 +30,4 @@ One record per decision. Add a new one in the same commit as any later decision.
 | 024 | 2026-12-26 | [Work is pushed straight to main in small commits](024-push-to-main.md) | yokesh | Accepted |
 | 025 | 2026-12-26 | [The game runs locally; nothing is deployed](025-no-public-deployment.md) | Claude (working rule) | Open to change |
 | 026 | 2026-12-26 | [Transcription with faster-whisper](026-speech-model.md) | Claude | Open to change |
+| 027 | 2026-12-27 | [The Tamil sign reader waits for sign photos](027-sign-reader-waits.md) | yokesh | Accepted |
