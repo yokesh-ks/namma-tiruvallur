@@ -19,6 +19,24 @@ const BANK := Color("#8c4a36")
 const STRIPE_RED := Color("#a8362c")
 const STRIPE_WHITE := Color("#e6e0d4")
 
+## Outlines on the pavilion photo, as x, y pairs: tower and eaves, four front pillars, base, wire frame.
+const PAVILION := [
+	[170, 825, 150, 805, 188, 775, 188, 650, 195, 590, 215, 540, 232, 515, 250, 565, 280, 575, 290, 625,
+		340, 640, 345, 590, 355, 500, 350, 430, 378, 370, 395, 330, 412, 320, 415, 250, 490, 215, 500, 195,
+		490, 155, 512, 90, 525, 95, 540, 160, 525, 200, 605, 255, 610, 320, 655, 420, 672, 435, 670, 500,
+		685, 580, 690, 640, 735, 635, 740, 565, 785, 510, 800, 530, 815, 600, 820, 660, 832, 730, 832, 775,
+		860, 805, 825, 826],
+	[192, 824, 298, 824, 298, 852, 262, 862, 262, 1108, 190, 1108, 192, 860],
+	[325, 824, 465, 824, 465, 855, 422, 866, 422, 1048, 408, 1048, 408, 1108, 368, 1108, 372, 862, 325, 852],
+	[570, 824, 692, 824, 692, 855, 662, 866, 662, 1108, 608, 1108, 610, 862, 570, 852],
+	[745, 824, 828, 824, 830, 1112, 790, 1112, 790, 858, 748, 848],
+	[40, 1232, 170, 1195, 180, 1125, 188, 1104, 375, 1104, 408, 1045, 610, 1045, 625, 1104, 835, 1108,
+		850, 1175, 950, 1190, 970, 1232, 625, 1240, 622, 1250, 380, 1250, 376, 1240, 40, 1238],
+	[478, 46, 486, 46, 486, 215, 478, 215],
+	[550, 58, 562, 58, 562, 215, 550, 215],
+	[488, 46, 566, 46, 566, 62, 488, 62],
+]
+
 var _town: Town
 
 
@@ -118,7 +136,7 @@ func _arch() -> void:
 		var side := func(u: float, v: float, out: float) -> Vector3:
 			return face.call(centre + mirror * (u - 122.0), 448.0 + (v - 448.0) * 672.0 / 537.0, out)
 		_photo("arch_side", Rect2(0, 448, 200, 537), shaft, side, 0.6)
-		_slab(face, centre - 45.0, centre + 45.0, 440.0, 1120.0, ARCH_GREY)
+		_slab(face, centre - mirror * 75.0, centre + mirror * 50.0, 440.0, 1120.0, ARCH_GREY)
 	for panel: Array in [[135.0, 320.0], [475.0, 820.0], [1085.0, 1250.0], [1385.0, 1500.0]]:
 		_photo("arch_gate", Rect2(panel[0], 978, panel[1] - panel[0], 142), PackedVector2Array([
 			Vector2(panel[0], 978), Vector2(panel[1], 978), Vector2(panel[1], 1120), Vector2(panel[0], 1120)]), face, 0.0)
@@ -202,15 +220,16 @@ func _striped_wall(ring: PackedVector2Array) -> void:
 
 ## The pavilion standing in the water: its photograph on a single upright face, so its pillars
 ## are as photographed. Pixel positions are on the photo scaled to 500 wide.
+## The pavilion in the tank as one upright photograph (Tiruvallur9), with the background that shows
+## between its pillars cut away. Positions are on the pavilion crop enlarged to 1000 x 1280.
 func _pavilion(at: Vector2) -> void:
 	var face := func(u: float, v: float, out: float) -> Vector3:
-		return Vector3(at.x + (u - 246.0) / 5.5, (182.0 - v) / 5.5, at.y + out)
-	var outline := PackedVector2Array()
-	for p: Array in [[210, 182], [211, 174], [221, 170], [222, 150], [219, 147], [226, 140], [227, 128],
-			[233, 118], [238, 112], [242, 101], [245, 89], [249, 89], [251, 101], [255, 112], [261, 118],
-			[266, 128], [267, 140], [274, 147], [271, 150], [271, 170], [280, 178], [281, 182]]:
-		outline.append(Vector2(p[0], p[1]))
-	_photo("tank_pavilion", Rect2(205, 85, 82, 98), outline, face, 0.0, true)
+		return Vector3(at.x + (u - 505.0) / 68.0, (1232.0 - v) / 68.0, at.y + out)
+	for part: Array in PAVILION:
+		var outline := PackedVector2Array()
+		for i in range(0, part.size(), 2):
+			outline.append(Vector2(part[i], part[i + 1]))
+		_photo("tank_pavilion", Rect2(0, 0, 1000, 1280), outline, face, 0.0, true)
 
 
 func _centre(ring: PackedVector2Array) -> Vector2:
