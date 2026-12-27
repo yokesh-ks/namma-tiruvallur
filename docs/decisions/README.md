@@ -32,3 +32,4 @@ One record per decision. Add a new one in the same commit as any later decision.
 | 026 | 2026-12-26 | [Transcription with faster-whisper](026-speech-model.md) | Claude | Open to change |
 | 027 | 2026-12-27 | [The Tamil sign reader waits for sign photos](027-sign-reader-waits.md) | yokesh | Accepted |
 | 028 | 2026-12-27 | [The licensed photo textures stay](028-keep-photo-textures.md) | yokesh | Accepted |
+| 029 | 2026-12-27 | [Photographed faces are trimmed to the structure](029-photo-cutouts.md) | Claude | Open to change |
